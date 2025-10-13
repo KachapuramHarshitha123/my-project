@@ -3,8 +3,16 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Archive, Calendar, HelpCircle, LayoutDashboard, Users, HeartPulse, LineChart } from "lucide-react";
-import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
+import {
+  LayoutDashboard,
+  Users,
+  Calendar,
+  HeartPulse,
+  Archive,
+  LineChart,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -19,24 +27,22 @@ export function MainNav() {
   const pathname = usePathname();
 
   return (
-    <SidebarMenu>
+    <nav className="hidden md:flex md:items-center md:gap-4">
       {links.map((link) => {
         const isActive = pathname === link.href || (link.href !== "/dashboard" && pathname.startsWith(link.href));
         return (
-          <SidebarMenuItem key={link.href}>
-            <SidebarMenuButton
-              asChild
-              isActive={isActive}
-              tooltip={{ children: link.label }}
-            >
-              <Link href={link.href}>
-                <link.icon />
-                <span>{link.label}</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          <Button
+            key={link.href}
+            asChild
+            variant={isActive ? "secondary" : "ghost"}
+            size="sm"
+          >
+            <Link href={link.href}>
+              <span>{link.label}</span>
+            </Link>
+          </Button>
         );
       })}
-    </SidebarMenu>
+    </nav>
   );
 }

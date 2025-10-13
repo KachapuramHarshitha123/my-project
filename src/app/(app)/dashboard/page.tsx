@@ -1,89 +1,83 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { appointments, inventory, patients } from "@/lib/data";
-import { AlertTriangle, Calendar, Users } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import {
+  Users,
+  Calendar,
+  HeartPulse,
+  Archive,
+  LineChart,
+  ClipboardList,
+} from "lucide-react";
+
+const features = [
+    {
+        title: "Patient Registration",
+        description: "Register new patients in the system.",
+        href: "/patients",
+        icon: Users,
+    },
+    {
+        title: "Smart Queue Management",
+        description: "Manage patient appointments and scheduling.",
+        href: "/appointments",
+        icon: Calendar,
+    },
+    {
+        title: "Symptom Checker",
+        description: "AI-powered preliminary diagnosis.",
+        href: "/symptom-checker",
+        icon: HeartPulse,
+    },
+    {
+        title: "Mini EHR/History",
+        description: "View and manage patient records.",
+        href: "/patients",
+        icon: ClipboardList,
+    },
+    {
+        title: "Medicine Stock Tracker",
+        description: "Track and manage inventory.",
+        href: "/inventory",
+        icon: Archive,
+    },
+    {
+        title: "Impact & Analytics",
+        description: "Visualize data and trends.",
+        href: "/analytics",
+        icon: LineChart,
+    },
+];
 
 export default function DashboardPage() {
-    const today = new Date().toDateString();
-    const appointmentsToday = appointments.filter(a => new Date(a.dateTime).toDateString() === today && a.status === 'Scheduled').length;
-    const lowStockItems = inventory.filter(i => i.currentStock < i.reorderThreshold).length;
-
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground">
-          Welcome to HealthWise Assistant
+          HealthWise Assistant
         </h1>
         <p className="text-muted-foreground">
           Your intelligent public health dashboard.
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Patients</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{patients.length}</div>
-            <p className="text-xs text-muted-foreground">Managed in the system</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Appointments Today</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{appointmentsToday}</div>
-            <p className="text-xs text-muted-foreground">Scheduled for today</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Low Stock Items</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{lowStockItems}</div>
-            <p className="text-xs text-muted-foreground">Items needing reorder</p>
-          </CardContent>
-        </Card>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {features.map((feature) => (
+          <Link href={feature.href} key={feature.title}>
+            <Card className="flex flex-col h-full hover:bg-muted/50 transition-colors">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-3">
+                  <feature.icon className="h-6 w-6 text-primary" />
+                  <span className="text-lg">{feature.title}</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">{feature.description}</p>
+              </CardContent>
+            </Card>
+          </Link>
+        ))}
       </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-                <CardHeader>
-                    <CardTitle>AI Symptom Checker</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground mb-4">Get a preliminary diagnosis based on symptoms.</p>
-                    <Button asChild>
-                        <Link href="/symptom-checker">
-                            Launch Checker <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                    </Button>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Analytics</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground mb-4">View detailed analytics and public health trends.</p>
-                    <Button asChild>
-                        <Link href="/analytics">
-                            View Analytics <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                    </Button>
-                </CardContent>
-            </Card>
-        </div>
-
     </div>
   );
 }
