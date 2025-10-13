@@ -1,6 +1,8 @@
+
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { handleQueryTriage } from "@/lib/actions";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,7 +22,7 @@ function SubmitButton() {
 
 export function QueryTriage() {
   const initialState = {};
-  const [state, dispatch] = useFormState(handleQueryTriage, initialState);
+  const [state, dispatch] = useActionState(handleQueryTriage, initialState);
 
   return (
     <Card>

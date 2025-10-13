@@ -1,7 +1,8 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useEffect, useState, useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { scheduleAppointment } from "@/lib/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { patients, physicians } from "@/lib/data";
 import { DatePicker } from "../ui/date-picker";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
-import { AlertCircle, CheckCircle, Loader2 } from "lucide-radix";
+import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 function SubmitButton() {
@@ -25,7 +26,7 @@ function SubmitButton() {
 
 export function AppointmentForm() {
   const initialState = { message: '', status: '' as 'success' | 'error' };
-  const [state, dispatch] = useFormState(scheduleAppointment, initialState);
+  const [state, dispatch] = useActionState(scheduleAppointment, initialState);
   const [date, setDate] = useState<Date | undefined>();
   const { toast } = useToast();
 
