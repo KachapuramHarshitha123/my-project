@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
-import { handleQueryTriage } from "@/lib/actions";
+import { handleQueryTriage, type QueryState } from "@/lib/actions";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,12 @@ function SubmitButton() {
 }
 
 export function QueryTriage() {
-  const initialState = {};
-  const [state, dispatch] = useActionState(handleQueryTriage, initialState);
+  const [state, setState] = useState<QueryState>({});
+
+  const handleAction = async (formData: FormData) => {
+    const result = await handleQueryTriage(state, formData);
+    setState(result);
+  }
 
   return (
     <Card>
@@ -32,7 +36,7 @@ export function QueryTriage() {
           Ask a health-related question. The assistant will search the knowledge base or consult with an AI.
         </CardDescription>
       </CardHeader>
-      <form action={dispatch}>
+      <form action={handleAction}>
         <CardContent>
           <div className="flex w-full flex-col sm:flex-row sm:items-center gap-2">
             <Input

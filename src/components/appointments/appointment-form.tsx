@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useEffect, useState, useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useEffect, useState } from "react";
+import { useFormState, useFormStatus } from "react-dom";
 import { scheduleAppointment } from "@/lib/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -10,8 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { patients, physicians } from "@/lib/data";
 import { DatePicker } from "../ui/date-picker";
-import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
-import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 function SubmitButton() {
@@ -25,20 +24,19 @@ function SubmitButton() {
 }
 
 export function AppointmentForm() {
-  const initialState = { message: '', status: '' as 'success' | 'error' };
-  const [state, dispatch] = useActionState(scheduleAppointment, initialState);
   const [date, setDate] = useState<Date | undefined>();
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (state.message && state.status) {
+  const handleAction = async (formData: FormData) => {
+    const result = await scheduleAppointment(null, formData);
+    if (result.message) {
       toast({
-        title: state.status === 'success' ? 'Success' : 'Error',
-        description: state.message,
-        variant: state.status === 'error' ? 'destructive' : 'default',
+        title: result.status === 'success' ? 'Success' : 'Error',
+        description: result.message,
+        variant: result.status === 'error' ? 'destructive' : 'default',
       });
     }
-  }, [state, toast]);
+  };
 
 
   return (
@@ -48,7 +46,7 @@ export function AppointmentForm() {
         <CardDescription>Fill out the form to schedule a new appointment.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={dispatch} className="space-y-4">
+        <form action={handleAction} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="patientId">Patient</Label>
             <Select name="patientId" required>

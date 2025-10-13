@@ -1,3 +1,4 @@
+
 'use server';
 
 import { z } from 'zod';
@@ -9,7 +10,7 @@ const QuerySchema = z.object({
   query: z.string().min(1, 'Query cannot be empty.'),
 });
 
-type QueryState = {
+export type QueryState = {
   data?: {
     answer: string;
     escalate: boolean;
@@ -61,7 +62,7 @@ type AppointmentState = {
 };
 
 export async function scheduleAppointment(
-  prevState: AppointmentState,
+  prevState: AppointmentState | null,
   formData: FormData
 ): Promise<AppointmentState> {
   const rawData = {
