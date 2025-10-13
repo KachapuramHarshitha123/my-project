@@ -1,16 +1,18 @@
+
 "use client";
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Archive, Calendar, HelpCircle, LayoutDashboard, Users } from "lucide-react";
+import { Archive, Calendar, HelpCircle, LayoutDashboard, Users, HeartPulse, LineChart } from "lucide-react";
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/patients", label: "Patients", icon: Users },
   { href: "/appointments", label: "Appointments", icon: Calendar },
-  { href: "/faq", label: "FAQ", icon: HelpCircle },
+  { href: "/symptom-checker", label: "Symptom Checker", icon: HeartPulse },
   { href: "/inventory", label: "Inventory", icon: Archive },
+  { href: "/analytics", label: "Analytics", icon: LineChart },
 ];
 
 export function MainNav() {

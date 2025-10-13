@@ -1,7 +1,10 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { appointments, inventory, patients } from "@/lib/data";
-import { Activity, AlertTriangle, Calendar, Users } from "lucide-react";
-import { QueryTriage } from "@/components/query-triage";
+import { AlertTriangle, Calendar, Users } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 
 export default function DashboardPage() {
     const today = new Date().toDateString();
@@ -52,7 +55,34 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <QueryTriage />
+        <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+                <CardHeader>
+                    <CardTitle>AI Symptom Checker</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground mb-4">Get a preliminary diagnosis based on symptoms.</p>
+                    <Button asChild>
+                        <Link href="/symptom-checker">
+                            Launch Checker <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Analytics</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground mb-4">View detailed analytics and public health trends.</p>
+                    <Button asChild>
+                        <Link href="/analytics">
+                            View Analytics <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
 
     </div>
   );
