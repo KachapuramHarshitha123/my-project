@@ -1,0 +1,45 @@
+export type Visit = {
+  date: string;
+  reason: string;
+  notes: string;
+  physicianId: string;
+};
+
+export type Patient = {
+  id: string;
+  name: string;
+  dateOfBirth: string;
+  contact: string;
+  avatarId: string;
+  activeConditions: string[];
+  visitHistory: Visit[];
+};
+
+export type Physician = {
+  id: string;
+  name: string;
+  specialty: string;
+  avatarId: string;
+};
+
+export type Appointment = {
+  id: string;
+  patientId: string;
+  physicianId: string;
+  dateTime: string;
+  status: 'Scheduled' | 'Completed' | 'Canceled';
+};
+
+export type FAQ = {
+  id: string;
+  category: string;
+  question: string;
+  answer: string;
+};
+
+export type InventoryItem = {
+  id: string;
+  itemName: string;
+  currentStock: number;
+  reorderThreshold: number;
+};
