@@ -17,10 +17,8 @@ export default function AppLayout({
           <SidebarHeader className="flex items-center justify-between">
             <Logo />
             <div className="md:hidden">
-                <SidebarTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                        <X />
-                    </Button>
+                <SidebarTrigger>
+                    <X />
                 </SidebarTrigger>
             </div>
           </SidebarHeader>
