@@ -5,65 +5,11 @@
  * @fileOverview A comprehensive AI symptom checker that provides diagnosis, medicine, and doctor recommendations.
  *
  * - symptomChecker - The main function to process patient symptoms and provide analysis.
- * - SymptomCheckerInput - The Zod schema for the input.
- * - SymptomCheckerOutput - The Zod schema for the output.
  */
 
 import { ai } from '@/ai/genkit';
-import { googleAI } from '@genkit-ai/google-genai';
-import { z } from 'genkit';
-import wav from 'wav';
+import { SymptomCheckerInputSchema, type SymptomCheckerInput, SymptomCheckerOutputSchema, type SymptomCheckerOutput } from '@/lib/schemas';
 
-// Schemas for input and output
-
-const PatientInfoSchema = z.object({
-  name: z.string().describe('The name of the patient.'),
-  age: z.number().describe('The age of the patient.'),
-  gender: z.string().describe('The gender of the patient.'),
-  weight: z.number().optional().describe('The weight of the patient in kilograms.'),
-  height: z.number().optional().describe('The height of the patient in centimeters.'),
-});
-
-const PhysicianSchema = z.object({
-  name: z.string(),
-  specialization: z.string(),
-  department: z.string(),
-});
-
-const MedicineSchema = z.object({
-  name: z.string(),
-  stock: z.number(),
-});
-
-export const SymptomCheckerInputSchema = z.object({
-  patientInfo: PatientInfoSchema,
-  symptoms: z.string().describe('A description of the patient\'s symptoms.'),
-  symptomDuration: z.string().describe('How long the patient has had the symptoms.'),
-  audio: z.string().optional().describe('An optional audio recording of the symptoms description as a data URI.'),
-  physicians: z.array(PhysicianSchema).describe('A list of available physicians.'),
-  medicines: z.array(MedicineSchema).describe('A list of available medicines with their stock levels.'),
-});
-export type SymptomCheckerInput = z.infer<typeof SymptomCheckerInputSchema>;
-
-export const SymptomCheckerOutputSchema = z.object({
-  diagnosis: z.object({
-    assessment: z.string().describe("A summary of the AI's preliminary diagnosis based on the symptoms."),
-    severity: z.enum(['mild', 'moderate', 'severe']).describe('The classified severity of the condition.'),
-  }),
-  medicines: z.array(z.object({
-    name: z.string().describe('The name of the recommended medicine.'),
-    condition: z.string().describe('The condition this medicine is recommended for.'),
-    isAvailable: z.boolean().describe('Whether the medicine is in stock.'),
-    stock: z.number().describe('The current stock quantity of the medicine.'),
-  })).describe('A list of recommended medicines, including their availability status.'),
-  doctors: z.array(z.object({
-    name: z.string().describe('The name of the recommended doctor.'),
-    specialization: z.string().describe('The doctor\'s specialization.'),
-    department: z.string().describe('The department the doctor belongs to.'),
-  })).describe('A list of recommended doctors with their specializations and departments.'),
-  departmentCategories: z.record(z.number()).describe('A count of recommended doctors per department, to be used for a pie chart visualization. For example: { "Cardiology": 1, "General Medicine": 2 }'),
-});
-export type SymptomCheckerOutput = z.infer<typeof SymptomCheckerOutputSchema>;
 
 // Main exported function
 export async function symptomChecker(input: SymptomCheckerInput): Promise<SymptomCheckerOutput> {

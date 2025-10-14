@@ -29,27 +29,16 @@ import {
 import { Loader2, Mic, Bot, AlertCircle } from "lucide-react";
 import { SymptomCheckerResults } from "./symptom-checker-results";
 import { handleSymptomCheck } from "@/lib/actions";
+import { SymptomCheckSchema, type SymptomCheckFormValues } from "@/lib/schemas";
 
-const formSchema = z.object({
-  name: z.string().min(1, "Patient name is required."),
-  age: z.coerce.number().min(0, "Age must be a positive number."),
-  gender: z.enum(["male", "female", "other"]),
-  weight: z.coerce.number().optional(),
-  height: z.coerce.number().optional(),
-  symptoms: z.string().min(10, "Please provide a detailed description of the symptoms."),
-  symptomDuration: z.string().min(1, "Symptom duration is required."),
-  audio: z.string().optional(),
-});
-
-type SymptomFormValues = z.infer<typeof formSchema>;
 
 export function SymptomCheckerForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const form = useForm<SymptomFormValues>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<SymptomCheckFormValues>({
+    resolver: zodResolver(SymptomCheckSchema),
     defaultValues: {
       name: "",
       age: undefined,
@@ -62,7 +51,7 @@ export function SymptomCheckerForm() {
     },
   });
 
-  const onSubmit = async (values: SymptomFormValues) => {
+  const onSubmit = async (values: SymptomCheckFormValues) => {
     setIsLoading(true);
     setError(null);
     setResults(null);

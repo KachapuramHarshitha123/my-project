@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
 import { symptomChecker } from '@/ai/flows/symptom-checker';
 import { faqs, appointments, inventory, physicians } from '@/lib/data';
+import { SymptomCheckSchema } from './schemas';
 
 const QuerySchema = z.object({
   query: z.string().min(1, 'Query cannot be empty.'),
@@ -116,18 +117,6 @@ export async function scheduleAppointment(
     status: 'success',
   };
 }
-
-
-const SymptomCheckSchema = z.object({
-  name: z.string().min(1, "Patient name is required."),
-  age: z.coerce.number().min(0, "Age must be a positive number."),
-  gender: z.enum(["male", "female", "other"]),
-  weight: z.coerce.number().optional(),
-  height: z.coerce.number().optional(),
-  symptoms: z.string().min(10, "Please provide a detailed description of the symptoms."),
-  symptomDuration: z.string().min(1, "Symptom duration is required."),
-  audio: z.string().optional(),
-});
 
 type SymptomCheckState = {
   data?: any;
