@@ -1,3 +1,4 @@
+
 import { z } from 'zod';
 
 export const SymptomCheckSchema = z.object({
@@ -59,6 +60,9 @@ export const SymptomCheckerOutputSchema = z.object({
     specialization: z.string().describe('The doctor\'s specialization.'),
     department: z.string().describe('The department the doctor belongs to.'),
   })).describe('A list of recommended doctors with their specializations and departments.'),
-  departmentCategories: z.record(z.number()).describe('A count of recommended doctors per department, to be used for a pie chart visualization. For example: { "Cardiology": 1, "General Medicine": 2 }'),
+  departmentCategories: z.array(z.object({
+    department: z.string().describe("The name of the department."),
+    count: z.number().describe("The number of recommended doctors in this department.")
+  })).describe('A list of recommended doctors per department, to be used for a pie chart visualization.'),
 });
 export type SymptomCheckerOutput = z.infer<typeof SymptomCheckerOutputSchema>;

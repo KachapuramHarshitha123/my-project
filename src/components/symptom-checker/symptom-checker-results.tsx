@@ -53,10 +53,10 @@ export function SymptomCheckerResults({ results }: { results: any }) {
   const severity = diagnosis.severity.toLowerCase() as keyof typeof SEVERITY_CONFIG;
   const severityConfig = SEVERITY_CONFIG[severity] || SEVERITY_CONFIG.mild;
 
-  const departmentData = Object.entries(departmentCategories).map(
-    ([name, count]) => ({
-      name,
-      value: count,
+  const departmentData = departmentCategories.map(
+    (item: { department: string; count: number }) => ({
+      name: item.department,
+      value: item.count,
     })
   );
 
