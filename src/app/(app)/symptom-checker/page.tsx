@@ -1,14 +1,5 @@
 
-
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { faqs } from "@/lib/data";
-import { QueryTriage } from "@/components/query-triage";
+import { SymptomCheckerForm } from "@/components/symptom-checker/symptom-checker-form";
 
 export default function SymptomCheckerPage() {
   return (
@@ -18,11 +9,11 @@ export default function SymptomCheckerPage() {
             AI Symptom Checker
             </h1>
             <p className="text-muted-foreground">
-            Check your symptoms using our AI-powered assistant.
+            Enter patient details and symptoms to get an AI-powered analysis.
             </p>
         </div>
 
-        <QueryTriage />
+        <SymptomCheckerForm />
 
     </div>
   );
