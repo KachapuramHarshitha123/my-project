@@ -34,14 +34,26 @@ const SEVERITY_CONFIG = {
   mild: {
     color: "bg-green-500",
     label: "Mild",
+    variant: "default",
+    textColor: "text-green-700",
+    bgColor: "bg-green-100",
+    borderColor: "border-green-200",
   },
   moderate: {
     color: "bg-yellow-500",
     label: "Moderate",
+    variant: "default",
+    textColor: "text-yellow-700",
+    bgColor: "bg-yellow-100",
+    borderColor: "border-yellow-200",
   },
   severe: {
     color: "bg-red-500",
     label: "Severe",
+    variant: "destructive",
+    textColor: "text-red-700",
+    bgColor: "bg-red-100",
+    borderColor: "border-red-200",
   },
 };
 
@@ -72,19 +84,14 @@ export function SymptomCheckerResults({ results }: { results: any }) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <h3 className="font-semibold">Diagnosis</h3>
-            <p className="text-muted-foreground">{diagnosis.assessment}</p>
-          </div>
-          <div className="space-y-2">
-            <h3 className="font-semibold">Severity Level</h3>
-            <div className="flex items-center gap-2">
-              <div
-                className={cn("h-4 w-4 rounded-full", severityConfig.color)}
-              />
-              <span className="font-medium">{severityConfig.label}</span>
-            </div>
-          </div>
+          <Alert className={cn(severityConfig.bgColor, severityConfig.borderColor, severityConfig.textColor)}>
+             <AlertTitle className="font-bold flex items-center gap-2">
+              <span>Severity Level: {severityConfig.label}</span>
+            </AlertTitle>
+            <AlertDescription className={cn(severityConfig.textColor, 'font-medium')}>
+              {diagnosis.assessment}
+            </AlertDescription>
+          </Alert>
         </CardContent>
       </Card>
 
@@ -112,7 +119,7 @@ export function SymptomCheckerResults({ results }: { results: any }) {
                   <TableCell>{med.condition}</TableCell>
                   <TableCell className="text-center">{med.stock}</TableCell>
                   <TableCell className="text-right">
-                    <Badge variant={med.isAvailable ? "default" : "destructive"}>
+                    <Badge variant={med.isAvailable ? 'default' : 'destructive'}>
                       {med.isAvailable ? "Available" : "Out of Stock"}
                     </Badge>
                   </TableCell>
