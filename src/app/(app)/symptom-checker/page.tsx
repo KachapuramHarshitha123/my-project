@@ -1,7 +1,16 @@
 
+"use client";
+
 import { SymptomCheckerForm } from "@/components/symptom-checker/symptom-checker-form";
+import { useEffect, useState } from "react";
 
 export default function SymptomCheckerPage() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <div className="flex flex-col gap-6">
         <div>
@@ -13,7 +22,7 @@ export default function SymptomCheckerPage() {
             </p>
         </div>
 
-        <SymptomCheckerForm />
+        {isClient && <SymptomCheckerForm />}
 
     </div>
   );
