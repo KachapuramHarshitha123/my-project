@@ -1,3 +1,4 @@
+
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -43,7 +44,7 @@ export default function InventoryPage() {
                                         {isLowStock ? (
                                             <Badge variant="destructive">Low Stock</Badge>
                                         ) : (
-                                            <Badge variant="secondary" className="bg-green-500/80 text-white">In Stock</Badge>
+                                            <Badge variant="secondary">In Stock</Badge>
                                         )}
                                     </TableCell>
                                 </TableRow>

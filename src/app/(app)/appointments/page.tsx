@@ -1,3 +1,4 @@
+
 import { AppointmentForm } from "@/components/appointments/appointment-form";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,13 +50,7 @@ export default function AppointmentsPage() {
                                     <TableCell className="hidden sm:table-cell">{physician?.name || 'N/A'}</TableCell>
                                     <TableCell>{format(new Date(appointment.dateTime), "PPP, p")}</TableCell>
                                     <TableCell className="text-right">
-                                        <Badge variant={appointment.status === 'Scheduled' ? 'default' : appointment.status === 'Completed' ? 'secondary' : 'destructive'}
-                                            className={cn(
-                                                appointment.status === 'Scheduled' && 'bg-blue-500',
-                                                appointment.status === 'Completed' && 'bg-green-500 text-white',
-                                                appointment.status === 'Canceled' && 'bg-red-500'
-                                            )}
-                                        >
+                                        <Badge variant={appointment.status === 'Scheduled' ? 'default' : appointment.status === 'Completed' ? 'secondary' : 'destructive'}>
                                             {appointment.status}
                                         </Badge>
                                     </TableCell>
