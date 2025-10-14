@@ -41,10 +41,10 @@ export function SymptomCheckerForm() {
     resolver: zodResolver(SymptomCheckSchema),
     defaultValues: {
       name: "",
-      age: undefined,
+      age: "" as any,
       gender: undefined,
-      weight: undefined,
-      height: undefined,
+      weight: "" as any,
+      height: "" as any,
       symptoms: "",
       symptomDuration: "",
       audio: "",
