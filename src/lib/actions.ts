@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
 import { symptomChecker } from '@/ai/flows/symptom-checker';
-import { faqs, appointments, inventory, physicians } from '@/lib/data';
+import { faqs, appointments, inventory, physicians, patients } from '@/lib/data';
 import { SymptomCheckSchema } from './schemas';
 
 const QuerySchema = z.object({
@@ -146,4 +146,59 @@ export async function handleSymptomCheck(
     console.error(e);
     return { error: e.message || 'Failed to process the symptom check. Please try again.' };
   }
+}
+
+const PatientRegistrationSchema = z.object({
+    name: z.string().min(1, 'Name is required.'),
+    dateOfBirth: z.string().min(1, 'Date of birth is required.'),
+    contact: z.string().min(1, 'Contact is required.'),
+});
+
+type PatientRegistrationState = {
+    message: string;
+    status: 'success' | 'error';
+    errors?: {
+        name?: string[];
+        dateOfBirth?: string[];
+        contact?: string[];
+    }
+};
+
+export async function registerPatient(
+    prevState: PatientRegistrationState | null,
+    formData: FormData
+): Promise<PatientRegistrationState> {
+    const validatedFields = PatientRegistrationSchema.safeParse({
+        name: formData.get('name'),
+        dateOfBirth: formData.get('dateOfBirth'),
+        contact: formData.get('contact'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            message: 'Invalid form data. Please check your inputs.',
+            status: 'error',
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+
+    const { name, dateOfBirth, contact } = validatedFields.data;
+
+    const newPatient = {
+        id: `patient-${Date.now()}`,
+        name,
+        dateOfBirth,
+        contact,
+        avatarId: `patient-${Math.ceil(Math.random() * 4)}`,
+        activeConditions: [],
+        visitHistory: [],
+    };
+
+    patients.unshift(newPatient);
+
+    revalidatePath('/patients');
+    return {
+        message: 'Patient registered successfully!',
+        status: 'success',
+    };
 }
