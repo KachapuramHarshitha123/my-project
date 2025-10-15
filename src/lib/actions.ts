@@ -1,3 +1,4 @@
+
 'use server';
 
 import { z } from 'zod';
@@ -289,9 +290,13 @@ export async function handleSymptomEvaluation(
   prevState: SymptomEvaluationState,
   formData: FormData
 ): Promise<SymptomEvaluationState> {
-    const validatedFields = SymptomEvaluationRequestSchema.safeParse(
-    Object.fromEntries(formData.entries())
-  );
+    const rawData = Object.fromEntries(formData.entries());
+    const validatedFields = SymptomEvaluationRequestSchema.safeParse({
+      ...rawData,
+      age: parseInt(rawData.age as string, 10),
+      weight: parseInt(rawData.weight as string, 10),
+      height: parseInt(rawData.height as string, 10),
+    });
 
   if (!validatedFields.success) {
     return {
@@ -302,6 +307,7 @@ export async function handleSymptomEvaluation(
 
   try {
     const result = await evaluateSymptoms(validatedFields.data);
+    revalidatePath('/symptom-evaluator');
     return { data: result };
   } catch (e: any) {
     console.error(e);

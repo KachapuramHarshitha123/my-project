@@ -33,7 +33,7 @@ export function AppointmentForm({ patients, physicians }: AppointmentFormProps) 
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
-  const [state, formAction] = useActionState(scheduleAppointment, null);
+  const [state, formAction, pending] = useActionState(scheduleAppointment, null);
 
   useEffect(() => {
     if (state) {
@@ -48,6 +48,13 @@ export function AppointmentForm({ patients, physicians }: AppointmentFormProps) 
       }
     }
   }, [state, toast]);
+
+  // We add this effect to clear the date when the form is not pending (i.e. after a submission)
+  useEffect(() => {
+    if (!pending) {
+      setDate(undefined);
+    }
+  }, [pending]);
 
 
   return (
