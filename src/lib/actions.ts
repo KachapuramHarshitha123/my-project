@@ -1,11 +1,11 @@
-
 'use server';
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
-import { evaluateSymptoms, SymptomEvaluatorOutputSchema } from '@/ai/flows/symptom-evaluator-flow';
+import { evaluateSymptoms } from '@/ai/flows/symptom-evaluator-flow';
 import { faqs, appointments, inventory, physicians, patients } from '@/lib/data';
+import { SymptomEvaluatorOutputSchema } from '@/lib/schemas';
 
 const QuerySchema = z.object({
   query: z.string().min(1, 'Query cannot be empty.'),
