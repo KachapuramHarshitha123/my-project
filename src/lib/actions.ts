@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
 import { evaluateSymptoms } from '@/ai/flows/symptom-evaluator-flow';
 import { faqs, appointments, inventory, physicians, patients } from '@/lib/data';
-import { SymptomEvaluatorOutputSchema } from '@/lib/schemas';
+import { SymptomEvaluatorOutputSchema, SymptomEvaluatorInputSchema } from '@/lib/schemas';
 
 const QuerySchema = z.object({
   query: z.string().min(1, 'Query cannot be empty.'),
@@ -277,14 +277,7 @@ export async function updateInventoryItem(
 }
 
 
-const SymptomEvaluationRequestSchema = z.object({
-  name: z.string().min(1, 'Name is required.'),
-  age: z.coerce.number().min(0, 'Age must be a positive number.'),
-  weight: z.coerce.number().min(0, 'Weight must be a positive number.'),
-  height: z.coerce.number().min(0, 'Height must be a positive number.'),
-  symptoms: z.string().min(1, 'Symptoms are required.'),
-  symptomDuration: z.string().min(1, 'Symptom duration is required.'),
-});
+const SymptomEvaluationRequestSchema = SymptomEvaluatorInputSchema;
 
 export type SymptomEvaluationState = {
   data?: z.infer<typeof SymptomEvaluatorOutputSchema>;
