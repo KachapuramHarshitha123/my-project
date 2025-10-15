@@ -22,7 +22,7 @@ export default function Home() {
 
       <div className="relative z-20 flex min-h-screen flex-col items-center justify-center text-center text-white p-4">
         <div className="max-w-3xl space-y-6">
-          <h1 className="font-headline text-6xl md:text-8xl font-bold tracking-tighter text-white drop-shadow-lg">
+          <h1 className="font-headline text-6xl md:text-7xl font-bold tracking-tighter text-white drop-shadow-lg">
             ClinicOps
           </h1>
           <p className="text-xl md:text-2xl text-primary-foreground/90 drop-shadow-md">

@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "landing-page",
-      "description": "A healthcare professional smiling",
+      "description": "A serene hospital ward",
       "imageUrl": "https://picsum.photos/seed/landing/1920/1080",
-      "imageHint": "doctor smiling"
+      "imageHint": "hospital ward"
     },
     {
       "id": "patient-1",
