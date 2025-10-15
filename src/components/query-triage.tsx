@@ -30,7 +30,7 @@ export function QueryTriage() {
   const formRef = useRef<HTMLFormElement>(null);
 
   const handleAction = async (formData: FormData) => {
-    const result = await handleQueryTriage({}, formData);
+    const result = await handleQueryTriage(state, formData);
     setState(result);
     if (!result.error) {
       formRef.current?.reset();
