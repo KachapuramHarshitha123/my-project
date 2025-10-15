@@ -8,6 +8,7 @@ import {
   Archive,
   LineChart,
   ClipboardList,
+  HeartPulse,
 } from "lucide-react";
 
 const features = [
@@ -45,8 +46,14 @@ const features = [
         title: "FAQ & Triage",
         description: "Find answers and use AI for triage.",
         href: "/faq",
-        icon: ClipboardList, // Using clipboard for now
+        icon: ClipboardList,
     },
+    {
+        title: "Symptom Evaluator",
+        description: "Let an AI evaluate patient symptoms.",
+        href: "/symptom-evaluator",
+        icon: HeartPulse,
+    }
 ];
 
 export default function DashboardPage() {
