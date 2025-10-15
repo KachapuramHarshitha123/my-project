@@ -52,6 +52,7 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
+      <QueryTriage />
     </div>
   );
 }

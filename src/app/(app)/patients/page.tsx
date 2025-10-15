@@ -17,10 +17,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { patients } from "@/lib/data";
 import Link from "next/link";
-import { Eye, PlusCircle } from "lucide-react";
+import { Eye } from "lucide-react";
 import { PatientRegistrationForm } from "@/components/patients/patient-registration-form";
 
 export default function PatientsPage() {
+  const allPatients = patients;
   return (
     <div className="flex flex-col gap-6">
        <div>
@@ -50,7 +51,7 @@ export default function PatientsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {patients.map((patient) => (
+              {allPatients.map((patient) => (
                 <TableRow key={patient.id}>
                   <TableCell className="font-medium">{patient.name}</TableCell>
                   <TableCell className="hidden sm:table-cell">{patient.dateOfBirth}</TableCell>

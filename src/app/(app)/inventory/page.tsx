@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 
 export default function InventoryPage() {
+  const currentInventory = inventory;
   return (
     <div className="flex flex-col gap-6">
         <div>
@@ -33,7 +34,7 @@ export default function InventoryPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {inventory.map(item => {
+                        {currentInventory.map(item => {
                             const isLowStock = item.currentStock < item.reorderThreshold;
                             return (
                                 <TableRow key={item.id} className={cn(isLowStock && "bg-destructive/10")}>
