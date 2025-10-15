@@ -5,7 +5,7 @@ export function Logo() {
     <div className="flex items-center gap-2 p-2">
       <Hospital className="h-8 w-8 text-primary" />
       <h1 className="text-xl font-bold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-        HealthWise
+        ClinicOps
       </h1>
     </div>
   );

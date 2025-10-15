@@ -1,4 +1,5 @@
 
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import {
@@ -7,7 +8,6 @@ import {
   Archive,
   LineChart,
   ClipboardList,
-  HeartPulse,
 } from "lucide-react";
 
 const features = [
@@ -22,12 +22,6 @@ const features = [
         description: "Manage patient appointments and scheduling.",
         href: "/appointments",
         icon: Calendar,
-    },
-    {
-        title: "Symptom Evaluator",
-        description: "AI-powered symptom analysis and triage.",
-        href: "/symptom-evaluator",
-        icon: HeartPulse,
     },
     {
         title: "Patient Records",
@@ -47,6 +41,12 @@ const features = [
         href: "/analytics",
         icon: LineChart,
     },
+     {
+        title: "FAQ & Triage",
+        description: "Find answers and use AI for triage.",
+        href: "/faq",
+        icon: ClipboardList, // Using clipboard for now
+    },
 ];
 
 export default function DashboardPage() {
@@ -54,10 +54,10 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground">
-          HealthWise Assistant
+          ClinicOps Dashboard
         </h1>
         <p className="text-muted-foreground">
-          Your intelligent public health dashboard.
+          Your intelligent public health command center.
         </p>
       </div>
 

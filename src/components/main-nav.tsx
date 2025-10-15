@@ -9,7 +9,7 @@ import {
   Calendar,
   Archive,
   LineChart,
-  HeartPulse,
+  HelpCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -18,9 +18,9 @@ const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/patients", label: "Patients", icon: Users },
   { href: "/appointments", label: "Appointments", icon: Calendar },
-  { href: "/symptom-evaluator", label: "Symptom Evaluator", icon: HeartPulse },
   { href: "/inventory", label: "Inventory", icon: Archive },
   { href: "/analytics", label: "Analytics", icon: LineChart },
+  { href: "/faq", label: "FAQ", icon: HelpCircle },
 ];
 
 export function MainNav() {

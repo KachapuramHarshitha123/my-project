@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'HealthWise Assistant',
+  title: 'ClinicOps',
   description: 'Intelligent Public Health Assistant',
 };
 

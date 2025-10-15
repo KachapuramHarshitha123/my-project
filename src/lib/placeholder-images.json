@@ -1,6 +1,12 @@
 {
   "placeholderImages": [
     {
+      "id": "landing-page",
+      "description": "A healthcare professional smiling",
+      "imageUrl": "https://picsum.photos/seed/landing/1920/1080",
+      "imageHint": "doctor smiling"
+    },
+    {
       "id": "patient-1",
       "description": "Patient avatar",
       "imageUrl": "https://picsum.photos/seed/p1/100/100",
