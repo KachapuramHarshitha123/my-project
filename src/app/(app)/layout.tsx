@@ -9,7 +9,7 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-      <div className="min-h-screen w-full bg-background">
+      <div className="min-h-screen w-full bg-background" suppressHydrationWarning>
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
             <div className="flex items-center gap-4">
                 <Link href="/dashboard" key="dashboard-link">
