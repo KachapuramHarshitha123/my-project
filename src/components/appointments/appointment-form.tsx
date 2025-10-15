@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useActionState } from "react";
+import { useState, useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { scheduleAppointment } from "@/lib/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,16 +29,19 @@ export function AppointmentForm() {
 
   const [state, formAction] = useActionState(scheduleAppointment, null);
 
-  const handleAction = async (formData: FormData) => {
-    const result = await scheduleAppointment(null, formData);
-    if (result.message) {
+  useEffect(() => {
+    if (state) {
       toast({
-        title: result.status === 'success' ? 'Success' : 'Error',
-        description: result.message,
-        variant: result.status === 'error' ? 'destructive' : 'default',
+        title: state.status === 'success' ? 'Success' : 'Error',
+        description: state.message,
+        variant: state.status === 'error' ? 'destructive' : 'default',
       });
+      if (state.status === 'success') {
+        setDate(undefined);
+        // Reset the form if needed, though useActionState doesn't clear inputs by default
+      }
     }
-  };
+  }, [state, toast]);
 
 
   return (
@@ -48,7 +51,7 @@ export function AppointmentForm() {
         <CardDescription>Fill out the form to schedule a new appointment.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={handleAction} className="space-y-4">
+        <form action={formAction} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="patientId">Patient</Label>
             <Select name="patientId" required>

@@ -95,7 +95,7 @@ export async function scheduleAppointment(
   if (conflict) {
     return {
       message: `Dr. ${
-        conflict.physicianId.split('-')[1]
+        physicians.find(p => p.id === conflict.physicianId)?.name || 'Physician'
       } already has a scheduled appointment on this day. Please choose another date or physician.`,
       status: 'error',
     };
@@ -111,7 +111,7 @@ export async function scheduleAppointment(
   };
   appointments.push(newAppointment);
 
-  revalidatePath('/appointments');
+  revalidatePath('/', 'layout');
   return {
     message: 'Appointment scheduled successfully!',
     status: 'success',
@@ -196,7 +196,7 @@ export async function registerPatient(
 
     patients.unshift(newPatient);
 
-    revalidatePath('/patients');
+    revalidatePath('/', 'layout');
     return {
         message: 'Patient registered successfully!',
         status: 'success',
