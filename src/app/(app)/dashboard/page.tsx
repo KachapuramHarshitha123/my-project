@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   Users,
   Calendar,
-  HeartPulse,
   Archive,
   LineChart,
   ClipboardList,
@@ -22,12 +21,6 @@ const features = [
         description: "Manage patient appointments and scheduling.",
         href: "/appointments",
         icon: Calendar,
-    },
-    {
-        title: "Symptom Checker",
-        description: "AI-powered preliminary diagnosis.",
-        href: "/symptom-checker",
-        icon: HeartPulse,
     },
     {
         title: "Mini EHR/History",

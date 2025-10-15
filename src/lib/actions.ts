@@ -4,9 +4,7 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
-import { symptomChecker } from '@/ai/flows/symptom-checker';
 import { faqs, appointments, inventory, physicians, patients } from '@/lib/data';
-import { SymptomCheckSchema } from './schemas';
 
 const QuerySchema = z.object({
   query: z.string().min(1, 'Query cannot be empty.'),
@@ -116,40 +114,6 @@ export async function scheduleAppointment(
     message: 'Appointment scheduled successfully!',
     status: 'success',
   };
-}
-
-type SymptomCheckState = {
-  data?: any;
-  error?: string;
-};
-
-export async function handleSymptomCheck(
-  values: z.infer<typeof SymptomCheckSchema>
-): Promise<SymptomCheckState> {
-  try {
-    const result = await symptomChecker({
-      patientInfo: {
-        name: values.name,
-        age: Number(values.age),
-        gender: values.gender,
-        weight: values.weight ? Number(values.weight) : undefined,
-        height: values.height ? Number(values.height) : undefined,
-      },
-      symptoms: values.symptoms,
-      symptomDuration: values.symptomDuration,
-      physicians: physicians.map(p => ({name: p.name, specialization: p.specialty, department: p.specialty === 'Cardiology' ? 'Cardiology' : 'General Medicine'})),
-      medicines: inventory.map(i => ({name: i.itemName, stock: i.currentStock, condition: 'TBD'})),
-    });
-
-    if (!result) {
-        return { error: 'The AI model did not return a valid response. Please check the model configuration and try again.' };
-    }
-
-    return { data: result };
-  } catch (e: any) {
-    console.error(e);
-    return { error: e.message || 'Failed to process the symptom check. Please try again.' };
-  }
 }
 
 const PatientRegistrationSchema = z.object({

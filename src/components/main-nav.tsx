@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   Users,
   Calendar,
-  HeartPulse,
   Archive,
   LineChart,
 } from "lucide-react";
@@ -18,7 +17,6 @@ const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/patients", label: "Patients", icon: Users },
   { href: "/appointments", label: "Appointments", icon: Calendar },
-  { href: "/symptom-checker", label: "Symptom Checker", icon: HeartPulse },
   { href: "/inventory", label: "Inventory", icon: Archive },
   { href: "/analytics", label: "Analytics", icon: LineChart },
 ];
