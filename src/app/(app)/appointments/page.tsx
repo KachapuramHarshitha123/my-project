@@ -3,14 +3,10 @@ import { AppointmentForm } from "@/components/appointments/appointment-form";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { appointments, patients, physicians } from "@/lib/data";
+import { appointments as allAppointments, patients as allPatients, physicians as allPhysicians } from "@/lib/data";
 import { format } from 'date-fns';
 
 export default function AppointmentsPage() {
-    const allPatients = patients;
-    const allPhysicians = physicians;
-    const allAppointments = appointments;
-
     const sortedAppointments = [...allAppointments].sort((a,b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
 
   return (

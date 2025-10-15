@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { patients, physicians } from "@/lib/data";
+import { patients as allPatients, physicians as allPhysicians } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { User, Cake, Phone, List, Stethoscope } from "lucide-react";
 
 export default function PatientDetailPage({ params }: { params: { id: string } }) {
-  const patient = patients.find((p) => p.id === params.id);
+  const patient = allPatients.find((p) => p.id === params.id);
   
   if (!patient) {
     notFound();
@@ -97,7 +97,7 @@ export default function PatientDetailPage({ params }: { params: { id: string } }
             </TableHeader>
             <TableBody>
               {sortedVisits.map((visit, index) => {
-                const physician = physicians.find(p => p.id === visit.physicianId);
+                const physician = allPhysicians.find(p => p.id === visit.physicianId);
                 return (
                   <TableRow key={index}>
                     <TableCell>{visit.date}</TableCell>

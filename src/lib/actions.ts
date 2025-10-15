@@ -141,6 +141,10 @@ export async function handleSymptomCheck(
       medicines: inventory.map(i => ({name: i.itemName, stock: i.currentStock, condition: 'TBD'})),
     });
 
+    if (!result) {
+        return { error: 'The AI model did not return a valid response. Please check the model configuration and try again.' };
+    }
+
     return { data: result };
   } catch (e: any) {
     console.error(e);

@@ -62,8 +62,8 @@ export function SymptomCheckerForm() {
       } else {
         setResults(result.data);
       }
-    } catch (e) {
-      setError("An unexpected error occurred. Please try again.");
+    } catch (e: any) {
+      setError(e.message || "An unexpected error occurred. Please try again.");
     } finally {
       setIsLoading(false);
     }

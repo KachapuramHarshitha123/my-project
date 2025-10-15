@@ -1,24 +1,24 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { appointments, inventory, patients } from "@/lib/data";
+import { appointments as allAppointments, inventory as allInventory, patients as allPatients } from "@/lib/data";
 import { AlertTriangle, Calendar, Users } from "lucide-react";
 import { AttendanceChart } from "@/components/analytics/attendance-chart";
 
 export default function AnalyticsPage() {
-    const totalPatients = patients.length;
-    const lowStockItems = inventory.filter(i => i.currentStock < i.reorderThreshold).length;
+    const totalPatients = allPatients.length;
+    const lowStockItems = allInventory.filter(i => i.currentStock < i.reorderThreshold).length;
     
     const today = new Date();
     today.setHours(0,0,0,0);
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
 
-    const appointmentsToday = appointments.filter(a => {
+    const appointmentsToday = allAppointments.filter(a => {
         const apptDate = new Date(a.dateTime);
         return apptDate >= today && apptDate < new Date(today.getTime() + 24 * 60 * 60 * 1000) && a.status === 'Scheduled';
     }).length;
 
-    const appointmentsYesterday = appointments.filter(a => {
+    const appointmentsYesterday = allAppointments.filter(a => {
         const apptDate = new Date(a.dateTime);
         return apptDate >= yesterday && apptDate < today && a.status === 'Scheduled';
     }).length;

@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { inventory } from "@/lib/data";
+import { inventory as currentInventory } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { AddInventoryItemForm } from "@/components/inventory/add-inventory-item-form";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
@@ -13,7 +13,6 @@ const CHART_COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--c
 
 
 export default function InventoryPage() {
-  const currentInventory = inventory;
   const chartData = currentInventory.map(item => ({
       name: item.itemName,
       value: item.currentStock
