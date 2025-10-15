@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useState, useEffect, useRef } from "react";
+import { useFormStatus } from "react-dom";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { registerPatient } from "@/lib/actions";
+import { registerPatient, type PatientRegistrationState } from "@/lib/actions";
 
 
 function SubmitButton() {
@@ -34,7 +34,13 @@ function SubmitButton() {
 export function PatientRegistrationForm() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
-  const [state, formAction] = useFormState(registerPatient, null);
+  const [state, setState] = useState<PatientRegistrationState | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const handleAction = async (formData: FormData) => {
+    const result = await registerPatient(null, formData);
+    setState(result);
+  }
 
   useEffect(() => {
     if (!state) return;
@@ -44,6 +50,8 @@ export function PatientRegistrationForm() {
         description: state.message,
       });
       setOpen(false);
+      formRef.current?.reset();
+      setState(null);
     } else if (state.status === 'error') {
       toast({
         title: "Error",
@@ -54,7 +62,13 @@ export function PatientRegistrationForm() {
   }, [state, toast]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(isOpen) => {
+        setOpen(isOpen);
+        if (!isOpen) {
+            setState(null);
+            formRef.current?.reset();
+        }
+    }}>
       <DialogTrigger asChild>
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" />
@@ -68,7 +82,7 @@ export function PatientRegistrationForm() {
             Enter the details for the new patient. Click register when you're done.
           </DialogDescription>
         </DialogHeader>
-        <form action={formAction} className="grid gap-4 py-4">
+        <form ref={formRef} action={handleAction} className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="name" className="text-right">
               Name
