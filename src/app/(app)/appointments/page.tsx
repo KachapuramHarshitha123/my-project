@@ -6,6 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { appointments as allAppointments, patients as allPatients, physicians as allPhysicians } from "@/lib/data";
 import { format } from 'date-fns';
 
+export const dynamic = 'force-dynamic';
+
 export default function AppointmentsPage() {
     const sortedAppointments = [...allAppointments].sort((a,b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
 

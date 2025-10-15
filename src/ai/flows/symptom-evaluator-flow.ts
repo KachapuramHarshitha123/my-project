@@ -34,7 +34,7 @@ const prompt = ai.definePrompt({
   - Symptoms: {{symptoms}}
   - Symptom Duration: {{symptomDuration}}
 
-  Based on this information, provide a concise diagnosis, determine if the severity is Mild, Moderate, or Severe, and suggest the most appropriate medical department (e.g., General Practice, Cardiology, Pediatrics, Emergency).`,
+  Based on this information, provide a concise potential diagnosis, determine if the severity is Mild, Moderate, or Severe, and suggest the most appropriate medical department (e.g., General Practice, Cardiology, Pediatrics, Emergency).`,
 });
 
 const symptomEvaluatorFlow = ai.defineFlow(

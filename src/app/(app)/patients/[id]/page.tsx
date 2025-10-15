@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { User, Cake, Phone, List, Stethoscope } from "lucide-react";
 
+export const dynamic = 'force-dynamic';
+
 export default function PatientDetailPage({ params }: { params: { id: string } }) {
   const patient = allPatients.find((p) => p.id === params.id);
   

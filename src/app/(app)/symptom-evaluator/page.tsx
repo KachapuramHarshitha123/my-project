@@ -53,18 +53,18 @@ function SymptomCheckerResults({ state }: { state: SymptomEvaluationState }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-            <div>
-                <p className="font-semibold">Diagnosis</p>
-                <p>{diagnosis}</p>
-            </div>
-            <div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="md:col-span-1">
                 <p className="font-semibold">Severity</p>
                 <p className={isSevere ? 'text-destructive' : 'text-green-500'}>{severity}</p>
             </div>
-            <div>
+            <div className="md:col-span-2">
                 <p className="font-semibold">Recommended Department</p>
                 <p>{recommendedDepartment}</p>
+            </div>
+            <div className="md:col-span-3">
+                <p className="font-semibold">Potential Diagnosis</p>
+                <p>{diagnosis}</p>
             </div>
         </div>
         
@@ -99,7 +99,7 @@ export default function SymptomEvaluatorPage() {
 
   useEffect(() => {
     if (!pending && state.data) {
-      formRef.current?.reset();
+      // Do not reset the form on success to allow users to see their input
     }
   }, [pending, state]);
 

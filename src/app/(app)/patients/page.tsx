@@ -20,6 +20,8 @@ import Link from "next/link";
 import { Eye } from "lucide-react";
 import { PatientRegistrationForm } from "@/components/patients/patient-registration-form";
 
+export const dynamic = 'force-dynamic';
+
 export default function PatientsPage() {
   return (
     <div className="flex flex-col gap-6">

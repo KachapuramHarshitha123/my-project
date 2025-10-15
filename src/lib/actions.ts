@@ -294,8 +294,8 @@ export async function handleSymptomEvaluation(
     const validatedFields = SymptomEvaluationRequestSchema.safeParse({
       ...rawData,
       age: parseInt(rawData.age as string, 10),
-      weight: parseInt(rawData.weight as string, 10),
-      height: parseInt(rawData.height as string, 10),
+      weight: parseFloat(rawData.weight as string),
+      height: parseFloat(rawData.height as string),
     });
 
   if (!validatedFields.success) {
@@ -307,7 +307,6 @@ export async function handleSymptomEvaluation(
 
   try {
     const result = await evaluateSymptoms(validatedFields.data);
-    revalidatePath('/symptom-evaluator');
     return { data: result };
   } catch (e: any) {
     console.error(e);

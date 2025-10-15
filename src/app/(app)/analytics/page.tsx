@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { appointments as allAppointments, inventory as allInventory, patients as allPatients } from "@/lib/data";
 import { AlertTriangle, Calendar, Users } from "lucide-react";
@@ -10,18 +9,20 @@ export default function AnalyticsPage() {
     
     const today = new Date();
     today.setHours(0,0,0,0);
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
 
     const appointmentsToday = allAppointments.filter(a => {
         const apptDate = new Date(a.dateTime);
-        return apptDate >= today && apptDate < new Date(today.getTime() + 24 * 60 * 60 * 1000) && a.status === 'Scheduled';
+        return apptDate.toDateString() === today.toDateString() && a.status === 'Scheduled';
     }).length;
 
+    // This is a simplified example. In a real app, you'd fetch this from a database.
     const appointmentsYesterday = allAppointments.filter(a => {
         const apptDate = new Date(a.dateTime);
-        return apptDate >= yesterday && apptDate < today && a.status === 'Scheduled';
+        const yesterday = new Date(today);
+        yesterday.setDate(today.getDate() - 1);
+        return apptDate.toDateString() === yesterday.toDateString() && a.status === 'Scheduled';
     }).length;
+
 
   return (
     <div className="flex flex-col gap-6">
