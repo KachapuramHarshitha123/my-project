@@ -8,10 +8,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { patients, physicians } from "@/lib/data";
 import { DatePicker } from "../ui/date-picker";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import type { Patient, Physician } from "@/lib/types";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -23,7 +23,12 @@ function SubmitButton() {
   );
 }
 
-export function AppointmentForm() {
+interface AppointmentFormProps {
+    patients: Patient[];
+    physicians: Physician[];
+}
+
+export function AppointmentForm({ patients, physicians }: AppointmentFormProps) {
   const [date, setDate] = useState<Date | undefined>();
   const { toast } = useToast();
 
@@ -38,7 +43,9 @@ export function AppointmentForm() {
       });
       if (state.status === 'success') {
         setDate(undefined);
-        // Reset the form if needed, though useActionState doesn't clear inputs by default
+        // This is a client component, so we can't just reset the form by re-rendering.
+        // The parent server component will re-render and pass fresh props though.
+        // For a cleaner reset, a key could be used on the form.
       }
     }
   }, [state, toast]);
