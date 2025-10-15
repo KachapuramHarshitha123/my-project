@@ -1,12 +1,18 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { appointments, inventory, patients } from "@/lib/data";
-import { Activity, AlertTriangle, Calendar, Users } from "lucide-react";
-import { QueryTriage } from "@/components/query-triage";
+import { AlertTriangle, Calendar, Users } from "lucide-react";
+import { AttendanceChart } from "@/components/analytics/attendance-chart";
 
 export default function AnalyticsPage() {
-    const today = new Date().toDateString();
-    const appointmentsToday = appointments.filter(a => new Date(a.dateTime).toDateString() === today && a.status === 'Scheduled').length;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const appointmentsToday = appointments.filter(a => new Date(a.dateTime).toDateString() === today.toDateString() && a.status === 'Scheduled').length;
+    const appointmentsYesterday = appointments.filter(a => new Date(a.dateTime).toDateString() === yesterday.toDateString() && a.status === 'Scheduled').length;
+    
     const lowStockItems = inventory.filter(i => i.currentStock < i.reorderThreshold).length;
 
   return (
@@ -52,7 +58,17 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
-      <QueryTriage />
+      <Card className="col-span-1 lg:col-span-3">
+          <CardHeader>
+            <CardTitle>Patient Attendance</CardTitle>
+            <CardContent>
+                <AttendanceChart 
+                    today={appointmentsToday}
+                    yesterday={appointmentsYesterday}
+                />
+            </CardContent>
+          </CardHeader>
+      </Card>
     </div>
   );
 }
