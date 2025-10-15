@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { scheduleAppointment } from "@/lib/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -33,21 +33,20 @@ export function AppointmentForm({ physicians }: AppointmentFormProps) {
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
-  const [state, formAction] = useFormState(scheduleAppointment, null);
-
-  useEffect(() => {
-    if (!state) return;
+  const handleAction = async (formData: FormData) => {
+    const result = await scheduleAppointment(null, formData);
     
     toast({
-      title: state.status === 'success' ? 'Success' : 'Error',
-      description: state.message,
-      variant: state.status === 'error' ? 'destructive' : 'default',
+      title: result.status === 'success' ? 'Success' : 'Error',
+      description: result.message,
+      variant: result.status === 'error' ? 'destructive' : 'default',
     });
-    if (state.status === 'success') {
+    if (result.status === 'success') {
       setDate(undefined);
       formRef.current?.reset();
     }
-  }, [state, toast]);
+  };
+
 
   return (
     <Card>
@@ -56,7 +55,7 @@ export function AppointmentForm({ physicians }: AppointmentFormProps) {
         <CardDescription>Fill out the form to schedule a new appointment.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form ref={formRef} action={formAction} className="space-y-4">
+        <form ref={formRef} action={handleAction} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="patientName">Patient Name</Label>
             <Input id="patientName" name="patientName" placeholder="Enter patient name" required />
