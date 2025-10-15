@@ -202,3 +202,56 @@ export async function registerPatient(
         status: 'success',
     };
 }
+
+
+const InventoryItemSchema = z.object({
+    itemName: z.string().min(1, 'Item name is required.'),
+    currentStock: z.coerce.number().min(0, 'Stock must be a positive number.'),
+    reorderThreshold: z.coerce.number().min(0, 'Threshold must be a positive number.'),
+});
+
+type AddInventoryItemState = {
+    message: string;
+    status: 'success' | 'error';
+    errors?: {
+        itemName?: string[];
+        currentStock?: string[];
+        reorderThreshold?: string[];
+    }
+};
+
+export async function addInventoryItem(
+    prevState: AddInventoryItemState | null,
+    formData: FormData
+): Promise<AddInventoryItemState> {
+    const validatedFields = InventoryItemSchema.safeParse({
+        itemName: formData.get('itemName'),
+        currentStock: formData.get('currentStock'),
+        reorderThreshold: formData.get('reorderThreshold'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            message: 'Invalid form data.',
+            status: 'error',
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+
+    const { itemName, currentStock, reorderThreshold } = validatedFields.data;
+
+    const newItem = {
+        id: `inv-${Date.now()}`,
+        itemName,
+        currentStock,
+        reorderThreshold,
+    };
+
+    inventory.push(newItem);
+
+    revalidatePath('/', 'layout');
+    return {
+        message: `${itemName} added to inventory.`,
+        status: 'success',
+    };
+}
