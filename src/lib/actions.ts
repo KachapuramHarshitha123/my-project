@@ -37,8 +37,7 @@ export async function handleQueryTriage(
   try {
     const faqMatch = faqs.find(
       (faq) =>
-        faq.question.toLowerCase().includes(query.toLowerCase()) ||
-        query.toLowerCase().includes(faq.question.toLowerCase())
+        faq.question.toLowerCase().includes(query.toLowerCase())
     );
 
     const result = await intelligentQueryTriage({
@@ -48,6 +47,7 @@ export async function handleQueryTriage(
 
     return { data: result, query };
   } catch (e) {
+    console.error(e);
     return { error: 'Failed to process the query. Please try again.' };
   }
 }
@@ -143,7 +143,7 @@ const PatientRegistrationSchema = z.object({
     contact: z.string().min(1, 'Contact is required.'),
 });
 
-type PatientRegistrationState = {
+export type PatientRegistrationState = {
     message: string;
     status: 'success' | 'error';
     errors?: {
@@ -199,7 +199,7 @@ const InventoryItemSchema = z.object({
     reorderThreshold: z.coerce.number().min(0, 'Threshold must be a positive number.'),
 });
 
-type AddInventoryItemState = {
+export type AddInventoryItemState = {
     message: string;
     status: 'success' | 'error';
     errors?: {
@@ -251,7 +251,7 @@ const UpdateInventoryItemSchema = z.object({
     currentStock: z.coerce.number().min(0, 'Stock must be a non-negative number.'),
 });
 
-type UpdateInventoryItemState = {
+export type UpdateInventoryItemState = {
     message: string;
     status: 'success' | 'error';
     errors?: {
