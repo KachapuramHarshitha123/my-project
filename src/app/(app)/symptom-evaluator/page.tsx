@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useState, useRef } from 'react';
+import { useFormStatus } from 'react-dom';
 import { handleSymptomEvaluation, type SymptomEvaluationState } from '@/lib/actions';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, AlertTriangle, CheckCircle, Bot } from 'lucide-react';
+import { Loader2, AlertTriangle, Bot } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 function SubmitButton() {
@@ -94,8 +94,16 @@ function SymptomCheckerResults({ state }: { state: SymptomEvaluationState }) {
 
 
 export default function SymptomEvaluatorPage() {
-  const [state, formAction] = useFormState<SymptomEvaluationState, FormData>(handleSymptomEvaluation, {});
+  const [state, setState] = useState<SymptomEvaluationState>({});
   const formRef = useRef<HTMLFormElement>(null);
+
+  const handleAction = async (formData: FormData) => {
+    const result = await handleSymptomEvaluation({}, formData);
+    setState(result);
+    if (!result.error && !result.fieldErrors) {
+        formRef.current?.reset();
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -115,7 +123,7 @@ export default function SymptomEvaluatorPage() {
                     <CardDescription>Enter the patient's details and symptoms below.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form ref={formRef} action={formAction} className="space-y-4">
+                    <form ref={formRef} action={handleAction} className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                              <div className="space-y-2">
                                 <Label htmlFor="name">Patient Name</Label>
