@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useState, useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { scheduleAppointment } from "@/lib/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -26,6 +26,8 @@ function SubmitButton() {
 export function AppointmentForm() {
   const [date, setDate] = useState<Date | undefined>();
   const { toast } = useToast();
+
+  const [state, formAction] = useActionState(scheduleAppointment, null);
 
   const handleAction = async (formData: FormData) => {
     const result = await scheduleAppointment(null, formData);

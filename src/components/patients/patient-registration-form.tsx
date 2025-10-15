@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useState, useEffect, useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import {
   Dialog,
   DialogContent,
@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { PlusCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { registerPatient } from "@/lib/actions";
-import { useEffect } from "react";
+
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -34,7 +34,7 @@ function SubmitButton() {
 export function PatientRegistrationForm() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
-  const [state, formAction] = useFormState(registerPatient, null);
+  const [state, formAction] = useActionState(registerPatient, null);
 
   useEffect(() => {
     if (state?.status === 'success') {
