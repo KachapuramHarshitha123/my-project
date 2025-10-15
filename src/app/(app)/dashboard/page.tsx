@@ -25,12 +25,6 @@ const features = [
         icon: Calendar,
     },
     {
-        title: "Patient Records",
-        description: "View and manage patient history.",
-        href: "/patients",
-        icon: ClipboardList,
-    },
-    {
         title: "Inventory Tracker",
         description: "Track and manage medical supplies.",
         href: "/inventory",
