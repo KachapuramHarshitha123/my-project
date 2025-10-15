@@ -48,7 +48,7 @@ const symptomCheckerPrompt = ai.definePrompt({
 
     2.  **Recommend Medicines:**
         - Based on the assessment, recommend 1-3 relevant medicines from the provided inventory.
-        - For each medicine, specify the 'condition' it treats.
+        - For each medicine, determine and specify the 'condition' it likely treats based on the assessment.
         - Check the 'stock' from the inventory list. Set 'isAvailable' to true if stock > 0, otherwise false. Include the current 'stock' quantity.
 
     3.  **Recommend Doctors:**
@@ -72,9 +72,6 @@ const symptomCheckerFlow = ai.defineFlow(
     outputSchema: SymptomCheckerOutputSchema,
   },
   async (input) => {
-    // In a real-world scenario, you would process the audio input here if provided.
-    // For this example, we will assume the text `symptoms` field is the primary source of truth.
-
     const { output } = await symptomCheckerPrompt(input);
     return output!;
   }

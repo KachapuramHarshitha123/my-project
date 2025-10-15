@@ -130,15 +130,15 @@ export async function handleSymptomCheck(
     const result = await symptomChecker({
       patientInfo: {
         name: values.name,
-        age: values.age,
+        age: Number(values.age),
         gender: values.gender,
-        weight: values.weight,
-        height: values.height,
+        weight: values.weight ? Number(values.weight) : undefined,
+        height: values.height ? Number(values.height) : undefined,
       },
       symptoms: values.symptoms,
       symptomDuration: values.symptomDuration,
       physicians: physicians.map(p => ({name: p.name, specialization: p.specialty, department: p.specialty === 'Cardiology' ? 'Cardiology' : 'General Medicine'})),
-      medicines: inventory.map(i => ({name: i.itemName, stock: i.currentStock})),
+      medicines: inventory.map(i => ({name: i.itemName, stock: i.currentStock, condition: 'TBD'})),
     });
 
     return { data: result };

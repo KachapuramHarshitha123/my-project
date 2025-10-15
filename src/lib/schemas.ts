@@ -3,10 +3,10 @@ import { z } from 'zod';
 
 export const SymptomCheckSchema = z.object({
   name: z.string().min(1, "Patient name is required."),
-  age: z.coerce.number().min(0, "Age must be a positive number."),
+  age: z.string().min(1, "Age is required."),
   gender: z.enum(["male", "female", "other"]),
-  weight: z.coerce.number().optional(),
-  height: z.coerce.number().optional(),
+  weight: z.string().optional(),
+  height: z.string().optional(),
   symptoms: z.string().min(10, "Please provide a detailed description of the symptoms."),
   symptomDuration: z.string().min(1, "Symptom duration is required."),
   audio: z.string().optional(),
@@ -32,6 +32,7 @@ const PhysicianSchema = z.object({
 const MedicineSchema = z.object({
   name: z.string(),
   stock: z.number(),
+  condition: z.string(),
 });
 
 export const SymptomCheckerInputSchema = z.object({
