@@ -53,7 +53,7 @@ export async function handleQueryTriage(
 }
 
 const AppointmentSchema = z.object({
-  patientId: z.string().min(1, 'Patient is required.'),
+  patientName: z.string().min(1, 'Patient name is required.'),
   physicianId: z.string().min(1, 'Physician is required.'),
   date: z.coerce.date({ required_error: 'Date is required.' }),
 });
@@ -68,7 +68,7 @@ export async function scheduleAppointment(
   formData: FormData
 ): Promise<AppointmentState> {
   const rawData = {
-    patientId: formData.get('patientId'),
+    patientName: formData.get('patientName'),
     physicianId: formData.get('physicianId'),
     date: formData.get('date'),
   };
@@ -82,7 +82,25 @@ export async function scheduleAppointment(
     };
   }
 
-  const { patientId, physicianId, date } = validatedFields.data;
+  const { patientName, physicianId, date } = validatedFields.data;
+  
+  let patient = patients.find(p => p.name.toLowerCase() === patientName.toLowerCase());
+
+  if (!patient) {
+      const newPatient = {
+          id: `patient-${Date.now()}`,
+          name: patientName,
+          dateOfBirth: 'N/A',
+          contact: 'N/A',
+          avatarId: `patient-${Math.ceil(Math.random() * 4)}`,
+          activeConditions: [],
+          visitHistory: [],
+      };
+      patients.unshift(newPatient);
+      patient = newPatient;
+  }
+  const patientId = patient.id;
+
 
   // For demonstration, we'll just check for same-day appointments for a physician
   const conflict = appointments.find(
@@ -104,8 +122,9 @@ export async function scheduleAppointment(
   // In a real app, you would save this to your database
   const newAppointment = {
     id: `appt-${Date.now()}`,
-    patientId,
+    patientId: patientId,
     physicianId,
+    patientName,
     dateTime: date.toISOString(),
     status: 'Scheduled' as const,
   };

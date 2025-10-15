@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "../ui/date-picker";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import type { Patient, Physician } from "@/lib/types";
+import type { Physician } from "@/lib/types";
+import { Input } from "../ui/input";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -24,11 +25,10 @@ function SubmitButton() {
 }
 
 interface AppointmentFormProps {
-    patients: Patient[];
     physicians: Physician[];
 }
 
-export function AppointmentForm({ patients, physicians }: AppointmentFormProps) {
+export function AppointmentForm({ physicians }: AppointmentFormProps) {
   const [date, setDate] = useState<Date | undefined>();
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
@@ -66,17 +66,8 @@ export function AppointmentForm({ patients, physicians }: AppointmentFormProps) 
       <CardContent>
         <form ref={formRef} action={formAction} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="patientId">Patient</Label>
-            <Select name="patientId" required>
-              <SelectTrigger id="patientId">
-                <SelectValue placeholder="Select a patient" />
-              </SelectTrigger>
-              <SelectContent>
-                {patients.map(patient => (
-                  <SelectItem key={patient.id} value={patient.id}>{patient.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label htmlFor="patientName">Patient Name</Label>
+            <Input id="patientName" name="patientName" placeholder="Enter patient name" required />
           </div>
           <div className="space-y-2">
             <Label htmlFor="physicianId">Physician</Label>

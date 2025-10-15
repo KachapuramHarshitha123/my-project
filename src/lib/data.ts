@@ -1,3 +1,4 @@
+
 import type { Patient, Physician, Appointment, FAQ, InventoryItem } from './types';
 
 export const physicians: Physician[] = [
@@ -57,9 +58,9 @@ export const patients: Patient[] = [
 ];
 
 export const appointments: Appointment[] = [
-  { id: 'appt-1', patientId: 'patient-1', physicianId: 'physician-1', dateTime: '2024-08-15T10:00:00', status: 'Scheduled' },
-  { id: 'appt-2', patientId: 'patient-2', physicianId: 'physician-2', dateTime: '2024-08-15T11:30:00', status: 'Scheduled' },
-  { id: 'appt-3', patientId: 'patient-3', physicianId: 'physician-1', dateTime: '2024-07-30T14:00:00', status: 'Completed' },
+  { id: 'appt-1', patientId: 'patient-1', patientName: 'John Doe', physicianId: 'physician-1', dateTime: '2024-08-15T10:00:00', status: 'Scheduled' },
+  { id: 'appt-2', patientId: 'patient-2', patientName: 'Jane Smith', physicianId: 'physician-2', dateTime: '2024-08-15T11:30:00', status: 'Scheduled' },
+  { id: 'appt-3', patientId: 'patient-3', patientName: 'Peter Jones', physicianId: 'physician-1', dateTime: '2024-07-30T14:00:00', status: 'Completed' },
 ];
 
 export const faqs: FAQ[] = [

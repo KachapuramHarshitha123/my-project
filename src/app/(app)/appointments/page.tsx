@@ -4,7 +4,7 @@ import { AppointmentForm } from "@/components/appointments/appointment-form";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { appointments as allAppointments, patients as allPatients, physicians as allPhysicians } from "@/lib/data";
+import { appointments as allAppointments, physicians as allPhysicians } from "@/lib/data";
 import { format } from 'date-fns';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +24,7 @@ export default function AppointmentsPage() {
       </div>
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-1">
-            <AppointmentForm patients={allPatients} physicians={allPhysicians}/>
+            <AppointmentForm physicians={allPhysicians}/>
         </div>
         <div className="lg:col-span-2">
             <Card>
@@ -44,11 +44,10 @@ export default function AppointmentsPage() {
                         </TableHeader>
                         <TableBody>
                             {sortedAppointments.map(appointment => {
-                                const patient = allPatients.find(p => p.id === appointment.patientId);
                                 const physician = allPhysicians.find(p => p.id === appointment.physicianId);
                                 return (
                                 <TableRow key={appointment.id}>
-                                    <TableCell className="font-medium">{patient?.name || 'N/A'}</TableCell>
+                                    <TableCell className="font-medium">{appointment.patientName || 'N/A'}</TableCell>
                                     <TableCell className="hidden sm:table-cell">{physician?.name || 'N/A'}</TableCell>
                                     <TableCell>{format(new Date(appointment.dateTime), "PPP, p")}</TableCell>
                                     <TableCell className="text-right">

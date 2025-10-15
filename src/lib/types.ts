@@ -1,3 +1,4 @@
+
 export type Visit = {
   date: string;
   reason: string;
@@ -25,6 +26,7 @@ export type Physician = {
 export type Appointment = {
   id: string;
   patientId: string;
+  patientName: string;
   physicianId: string;
   dateTime: string;
   status: 'Scheduled' | 'Completed' | 'Canceled';
