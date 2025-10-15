@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Hospital } from "lucide-react";
 
 export default function Home() {
   const landingImage = PlaceHolderImages.find(p => p.id === 'landing-page');
@@ -19,6 +20,10 @@ export default function Home() {
         />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-primary/50 to-transparent z-10" />
+
+      <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
+        <Hospital className="h-8 w-8 text-white" />
+      </div>
 
       <div className="relative z-20 flex min-h-screen flex-col items-center justify-center text-center text-white p-4">
         <div className="max-w-3xl space-y-6">
