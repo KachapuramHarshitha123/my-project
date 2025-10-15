@@ -7,6 +7,7 @@ import {
   Archive,
   LineChart,
   ClipboardList,
+  HeartPulse,
 } from "lucide-react";
 
 const features = [
@@ -17,26 +18,32 @@ const features = [
         icon: Users,
     },
     {
-        title: "Smart Queue Management",
+        title: "Appointment Scheduling",
         description: "Manage patient appointments and scheduling.",
         href: "/appointments",
         icon: Calendar,
     },
     {
-        title: "Mini EHR/History",
-        description: "View and manage patient records.",
+        title: "Symptom Evaluator",
+        description: "AI-powered symptom analysis and triage.",
+        href: "/symptom-evaluator",
+        icon: HeartPulse,
+    },
+    {
+        title: "Patient Records",
+        description: "View and manage patient history.",
         href: "/patients",
         icon: ClipboardList,
     },
     {
-        title: "Medicine Stock Tracker",
-        description: "Track and manage inventory.",
+        title: "Inventory Tracker",
+        description: "Track and manage medical supplies.",
         href: "/inventory",
         icon: Archive,
     },
     {
-        title: "Impact & Analytics",
-        description: "Visualize data and trends.",
+        title: "Analytics",
+        description: "Visualize data and operational trends.",
         href: "/analytics",
         icon: LineChart,
     },

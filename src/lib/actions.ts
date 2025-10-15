@@ -4,6 +4,7 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
+import { evaluateSymptoms, SymptomEvaluatorOutputSchema } from '@/ai/flows/symptom-evaluator-flow';
 import { faqs, appointments, inventory, physicians, patients } from '@/lib/data';
 
 const QuerySchema = z.object({
@@ -273,4 +274,44 @@ export async function updateInventoryItem(
         message: 'Inventory stock updated successfully!',
         status: 'success',
     };
+}
+
+
+const SymptomEvaluationRequestSchema = z.object({
+  name: z.string().min(1, 'Name is required.'),
+  age: z.coerce.number().min(0, 'Age must be a positive number.'),
+  weight: z.coerce.number().min(0, 'Weight must be a positive number.'),
+  height: z.coerce.number().min(0, 'Height must be a positive number.'),
+  symptoms: z.string().min(1, 'Symptoms are required.'),
+  symptomDuration: z.string().min(1, 'Symptom duration is required.'),
+});
+
+export type SymptomEvaluationState = {
+  data?: z.infer<typeof SymptomEvaluatorOutputSchema>;
+  error?: string;
+  fieldErrors?: any;
+};
+
+export async function handleSymptomEvaluation(
+  prevState: SymptomEvaluationState,
+  formData: FormData
+): Promise<SymptomEvaluationState> {
+    const validatedFields = SymptomEvaluationRequestSchema.safeParse(
+    Object.fromEntries(formData.entries())
+  );
+
+  if (!validatedFields.success) {
+    return {
+      error: 'Invalid form data. Please check your inputs.',
+      fieldErrors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    const result = await evaluateSymptoms(validatedFields.data);
+    return { data: result };
+  } catch (e: any) {
+    console.error(e);
+    return { error: e.message || 'An unknown error occurred during AI evaluation.' };
+  }
 }
