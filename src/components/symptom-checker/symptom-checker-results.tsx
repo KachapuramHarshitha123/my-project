@@ -57,7 +57,7 @@ const SEVERITY_CONFIG = {
   },
 };
 
-const CHART_COLORS = ["#8884d8", "#82ca9d", "#ffc658", "#ff8042", "#0088fe"];
+const CHART_COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
 
 export function SymptomCheckerResults({ results }: { results: any }) {
   const { diagnosis, medicines, doctors, departmentCategories } = results;
@@ -159,7 +159,12 @@ export function SymptomCheckerResults({ results }: { results: any }) {
                     />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                      background: "hsl(var(--background))",
+                      borderColor: "hsl(var(--border))",
+                  }}
+                />
                 <Legend />
               </RechartsPieChart>
             </ResponsiveContainer>
@@ -198,13 +203,12 @@ export function SymptomCheckerResults({ results }: { results: any }) {
       {severity === "moderate" || severity === "severe" ? (
         <Alert variant="destructive">
             <BarChart className="h-4 w-4" />
-          <AlertTitle>Smart Queue Recommendation</AlertTitle>
+          <AlertTitle>Smart Queue Rescheduling Recommendation</AlertTitle>
           <AlertDescription className="flex items-center justify-between">
             <p>
-              This case is classified as {severity}. Consider rescheduling a
-              non-critical appointment to prioritize this patient.
+              This case is classified as {severity}. To prioritize this patient, should we proceed with finding and rescheduling a non-critical appointment?
             </p>
-            <Button>Reschedule an Appointment</Button>
+            <Button>Confirm Reschedule</Button>
           </AlertDescription>
         </Alert>
       ): null}
