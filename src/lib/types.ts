@@ -44,4 +44,6 @@ export type InventoryItem = {
   itemName: string;
   currentStock: number;
   reorderThreshold: number;
+  dailyConsumption: number;
+  nextShipment?: string; // ISO date string
 };

@@ -90,10 +90,16 @@ export const faqs: FAQ[] = [
     }
 ];
 
+const getFutureDate = (days: number) => {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return date.toISOString();
+}
+
 export const inventory: InventoryItem[] = [
-    { id: 'inv-1', itemName: 'Flu Shots', currentStock: 150, reorderThreshold: 50 },
-    { id: 'inv-2', itemName: 'COVID-19 Vaccines (Moderna)', currentStock: 80, reorderThreshold: 30 },
-    { id: 'inv-3', itemName: 'Tdap Vaccines', currentStock: 45, reorderThreshold: 50 },
-    { id: 'inv-4', itemName: 'Surgical Masks', currentStock: 500, reorderThreshold: 200 },
-    { id: 'inv-5', itemName: 'Hand Sanitizer (500ml)', currentStock: 120, reorderThreshold: 100 },
+    { id: 'inv-1', itemName: 'Flu Shots', currentStock: 150, reorderThreshold: 50, dailyConsumption: 10 },
+    { id: 'inv-2', itemName: 'COVID-19 Vaccines (Moderna)', currentStock: 80, reorderThreshold: 30, dailyConsumption: 5 },
+    { id: 'inv-3', itemName: 'Tdap Vaccines', currentStock: 48, reorderThreshold: 50, dailyConsumption: 2, nextShipment: getFutureDate(5) },
+    { id: 'inv-4', itemName: 'Surgical Masks', currentStock: 500, reorderThreshold: 200, dailyConsumption: 50, nextShipment: getFutureDate(12) },
+    { id: 'inv-5', itemName: 'Hand Sanitizer (500ml)', currentStock: 110, reorderThreshold: 100, dailyConsumption: 10, nextShipment: getFutureDate(3) },
 ];
