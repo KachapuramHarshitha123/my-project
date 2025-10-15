@@ -4,11 +4,11 @@
 
 @layer base {
   :root {
-    --background: 140 45% 15%; /* Dark Mist Green */
+    --background: 0 0% 4%; /* Near Black */
     --foreground: 140 10% 95%;
-    --card: 140 40% 20%;
+    --card: 140 40% 12%; /* Darker card for contrast */
     --card-foreground: 140 10% 95%;
-    --popover: 140 45% 15%;
+    --popover: 0 0% 4%;
     --popover-foreground: 140 10% 95%;
     --primary: 140 45% 55%; /* Mist Green */
     --primary-foreground: 140 10% 5%;
@@ -20,8 +20,8 @@
     --accent-foreground: 140 10% 95%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 140 30% 30%;
-    --input: 140 30% 30%;
+    --border: 140 30% 20%;
+    --input: 140 30% 20%;
     --ring: 140 45% 55%;
     --chart-1: 140 45% 55%;
     --chart-2: 145 50% 45%;
@@ -32,11 +32,11 @@
   }
 
   .dark {
-    --background: 140 45% 15%; /* Dark Mist Green */
+    --background: 0 0% 4%; /* Near Black */
     --foreground: 140 10% 95%;
-    --card: 140 40% 20%;
+    --card: 140 40% 12%; /* Darker card for contrast */
     --card-foreground: 140 10% 95%;
-    --popover: 140 45% 15%;
+    --popover: 0 0% 4%;
     --popover-foreground: 140 10% 95%;
     --primary: 140 45% 55%; /* Mist Green */
     --primary-foreground: 140 10% 5%;
@@ -48,8 +48,8 @@
     --accent-foreground: 140 10% 95%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 140 30% 30%;
-    --input: 140 30% 30%;
+    --border: 140 30% 20%;
+    --input: 140 30% 20%;
     --ring: 140 45% 55%;
   }
 }
