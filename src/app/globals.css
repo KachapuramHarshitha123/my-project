@@ -4,24 +4,24 @@
 
 @layer base {
   :root {
-    --background: 210 40% 9%; /* Dark Blue/Black */
-    --foreground: 210 40% 95%;
-    --card: 210 40% 12%;
-    --card-foreground: 210 40% 95%;
-    --popover: 210 40% 9%;
-    --popover-foreground: 210 40% 95%;
+    --background: 140 45% 15%; /* Dark Mist Green */
+    --foreground: 140 10% 95%;
+    --card: 140 40% 20%;
+    --card-foreground: 140 10% 95%;
+    --popover: 140 45% 15%;
+    --popover-foreground: 140 10% 95%;
     --primary: 140 45% 55%; /* Mist Green */
     --primary-foreground: 140 10% 5%;
-    --secondary: 210 30% 20%;
-    --secondary-foreground: 210 40% 95%;
-    --muted: 210 30% 20%;
-    --muted-foreground: 210 40% 65%;
+    --secondary: 140 30% 25%;
+    --secondary-foreground: 140 10% 95%;
+    --muted: 140 30% 25%;
+    --muted-foreground: 140 10% 65%;
     --accent: 145 50% 60%; /* Lighter Mist Green */
-    --accent-foreground: 210 40% 95%;
+    --accent-foreground: 140 10% 95%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 210 30% 25%;
-    --input: 210 30% 25%;
+    --border: 140 30% 30%;
+    --input: 140 30% 30%;
     --ring: 140 45% 55%;
     --chart-1: 140 45% 55%;
     --chart-2: 145 50% 45%;
@@ -32,24 +32,24 @@
   }
 
   .dark {
-    --background: 210 40% 9%; /* Dark Blue/Black */
-    --foreground: 210 40% 95%;
-    --card: 210 40% 12%;
-    --card-foreground: 210 40% 95%;
-    --popover: 210 40% 9%;
-    --popover-foreground: 210 40% 95%;
+    --background: 140 45% 15%; /* Dark Mist Green */
+    --foreground: 140 10% 95%;
+    --card: 140 40% 20%;
+    --card-foreground: 140 10% 95%;
+    --popover: 140 45% 15%;
+    --popover-foreground: 140 10% 95%;
     --primary: 140 45% 55%; /* Mist Green */
     --primary-foreground: 140 10% 5%;
-    --secondary: 210 30% 20%;
-    --secondary-foreground: 210 40% 95%;
-    --muted: 210 30% 20%;
-    --muted-foreground: 210 40% 65%;
+    --secondary: 140 30% 25%;
+    --secondary-foreground: 140 10% 95%;
+    --muted: 140 30% 25%;
+    --muted-foreground: 140 10% 65%;
     --accent: 145 50% 60%; /* Lighter Mist Green */
-    --accent-foreground: 210 40% 95%;
+    --accent-foreground: 140 10% 95%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 210 30% 25%;
-    --input: 210 30% 25%;
+    --border: 140 30% 30%;
+    --input: 140 30% 30%;
     --ring: 140 45% 55%;
   }
 }

@@ -10,6 +10,7 @@ import {
   ClipboardList,
   HeartPulse,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const features = [
     {
@@ -65,7 +66,10 @@ export default function DashboardPage() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {features.map((feature) => (
           <Link href={feature.href} key={feature.title}>
-            <Card className="flex flex-col h-full hover:bg-muted/50 transition-colors">
+            <Card className={cn(
+              "flex flex-col h-full hover:bg-muted/50 transition-all duration-300",
+              "hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1"
+              )}>
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <feature.icon className="h-6 w-6 text-primary" />
