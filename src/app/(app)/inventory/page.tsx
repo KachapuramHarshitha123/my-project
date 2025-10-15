@@ -7,6 +7,7 @@ import { inventory } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { AddInventoryItemForm } from "@/components/inventory/add-inventory-item-form";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { UpdateInventoryItemForm } from "@/components/inventory/update-inventory-item-form";
 
 const CHART_COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
 
@@ -45,7 +46,8 @@ export default function InventoryPage() {
                                 <TableHead>Item Name</TableHead>
                                 <TableHead className="text-center">Current Stock</TableHead>
                                 <TableHead className="text-center hidden sm:table-cell">Reorder Threshold</TableHead>
-                                <TableHead className="text-right">Status</TableHead>
+                                <TableHead className="text-center">Status</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -56,12 +58,15 @@ export default function InventoryPage() {
                                         <TableCell className="font-medium">{item.itemName}</TableCell>
                                         <TableCell className="text-center">{item.currentStock}</TableCell>
                                         <TableCell className="text-center hidden sm:table-cell">{item.reorderThreshold}</TableCell>
-                                        <TableCell className="text-right">
+                                        <TableCell className="text-center">
                                             {isLowStock ? (
                                                 <Badge variant="destructive">Low Stock</Badge>
                                             ) : (
                                                 <Badge variant="secondary">In Stock</Badge>
                                             )}
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <UpdateInventoryItemForm item={item} />
                                         </TableCell>
                                     </TableRow>
                                 )

@@ -255,3 +255,54 @@ export async function addInventoryItem(
         status: 'success',
     };
 }
+
+
+const UpdateInventoryItemSchema = z.object({
+    itemId: z.string(),
+    currentStock: z.coerce.number().min(0, 'Stock must be a non-negative number.'),
+});
+
+type UpdateInventoryItemState = {
+    message: string;
+    status: 'success' | 'error';
+    errors?: {
+        currentStock?: string[];
+    }
+};
+
+export async function updateInventoryItem(
+    prevState: UpdateInventoryItemState | null,
+    formData: FormData
+): Promise<UpdateInventoryItemState> {
+    const validatedFields = UpdateInventoryItemSchema.safeParse({
+        itemId: formData.get('itemId'),
+        currentStock: formData.get('currentStock'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            message: 'Invalid form data.',
+            status: 'error',
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+
+    const { itemId, currentStock } = validatedFields.data;
+
+    const itemIndex = inventory.findIndex(item => item.id === itemId);
+
+    if (itemIndex === -1) {
+        return {
+            message: 'Item not found.',
+            status: 'error',
+        };
+    }
+
+    inventory[itemIndex].currentStock = currentStock;
+
+    revalidatePath('/', 'layout');
+    return {
+        message: 'Inventory stock updated successfully!',
+        status: 'success',
+    };
+}
