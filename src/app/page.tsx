@@ -18,14 +18,14 @@ export default function Home() {
           data-ai-hint={landingImage.imageHint}
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/60 to-transparent z-10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-primary/50 to-transparent z-10" />
 
       <div className="relative z-20 flex min-h-screen flex-col items-center justify-center text-center text-white p-4">
         <div className="max-w-3xl space-y-6">
           <h1 className="font-headline text-6xl md:text-7xl font-bold tracking-tighter text-white drop-shadow-lg">
             ClinicOps
           </h1>
-          <p className="text-xl md:text-2xl text-primary-foreground/90 drop-shadow-md">
+          <p className="text-xl md:text-2xl text-white/90 drop-shadow-md">
             Built for Those Who Serve.
           </p>
           <div className="flex justify-center pt-4">
