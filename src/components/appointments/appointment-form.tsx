@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useActionState, useEffect } from "react";
+import { useState, useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { scheduleAppointment } from "@/lib/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +31,7 @@ interface AppointmentFormProps {
 export function AppointmentForm({ patients, physicians }: AppointmentFormProps) {
   const [date, setDate] = useState<Date | undefined>();
   const { toast } = useToast();
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [state, formAction] = useActionState(scheduleAppointment, null);
 
@@ -43,9 +44,7 @@ export function AppointmentForm({ patients, physicians }: AppointmentFormProps) 
       });
       if (state.status === 'success') {
         setDate(undefined);
-        // This is a client component, so we can't just reset the form by re-rendering.
-        // The parent server component will re-render and pass fresh props though.
-        // For a cleaner reset, a key could be used on the form.
+        formRef.current?.reset();
       }
     }
   }, [state, toast]);
@@ -58,7 +57,7 @@ export function AppointmentForm({ patients, physicians }: AppointmentFormProps) 
         <CardDescription>Fill out the form to schedule a new appointment.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={formAction} className="space-y-4">
+        <form ref={formRef} action={formAction} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="patientId">Patient</Label>
             <Select name="patientId" required>

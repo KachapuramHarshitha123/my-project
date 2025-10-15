@@ -5,15 +5,23 @@ import { AlertTriangle, Calendar, Users } from "lucide-react";
 import { AttendanceChart } from "@/components/analytics/attendance-chart";
 
 export default function AnalyticsPage() {
+    const totalPatients = patients.length;
+    const lowStockItems = inventory.filter(i => i.currentStock < i.reorderThreshold).length;
+    
     const today = new Date();
     today.setHours(0,0,0,0);
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
 
-    const appointmentsToday = appointments.filter(a => new Date(a.dateTime).toDateString() === today.toDateString() && a.status === 'Scheduled').length;
-    const appointmentsYesterday = appointments.filter(a => new Date(a.dateTime).toDateString() === yesterday.toDateString() && a.status === 'Scheduled').length;
-    
-    const lowStockItems = inventory.filter(i => i.currentStock < i.reorderThreshold).length;
+    const appointmentsToday = appointments.filter(a => {
+        const apptDate = new Date(a.dateTime);
+        return apptDate >= today && apptDate < new Date(today.getTime() + 24 * 60 * 60 * 1000) && a.status === 'Scheduled';
+    }).length;
+
+    const appointmentsYesterday = appointments.filter(a => {
+        const apptDate = new Date(a.dateTime);
+        return apptDate >= yesterday && apptDate < today && a.status === 'Scheduled';
+    }).length;
 
   return (
     <div className="flex flex-col gap-6">
@@ -33,7 +41,7 @@ export default function AnalyticsPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{patients.length}</div>
+            <div className="text-2xl font-bold">{totalPatients}</div>
             <p className="text-xs text-muted-foreground">Managed in the system</p>
           </CardContent>
         </Card>

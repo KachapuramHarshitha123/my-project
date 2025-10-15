@@ -55,7 +55,7 @@ export async function handleQueryTriage(
 const AppointmentSchema = z.object({
   patientId: z.string().min(1, 'Patient is required.'),
   physicianId: z.string().min(1, 'Physician is required.'),
-  date: z.date({ required_error: 'Date is required.' }),
+  date: z.coerce.date({ required_error: 'Date is required.' }),
 });
 
 type AppointmentState = {
@@ -70,7 +70,7 @@ export async function scheduleAppointment(
   const rawData = {
     patientId: formData.get('patientId'),
     physicianId: formData.get('physicianId'),
-    date: new Date(formData.get('date') as string),
+    date: formData.get('date'),
   };
   
   const validatedFields = AppointmentSchema.safeParse(rawData);

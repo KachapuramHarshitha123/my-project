@@ -7,7 +7,11 @@ import { appointments, patients, physicians } from "@/lib/data";
 import { format } from 'date-fns';
 
 export default function AppointmentsPage() {
-    const sortedAppointments = [...appointments].sort((a,b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
+    const allPatients = patients;
+    const allPhysicians = physicians;
+    const allAppointments = appointments;
+
+    const sortedAppointments = [...allAppointments].sort((a,b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
 
   return (
     <div className="flex flex-col gap-6">
@@ -21,7 +25,7 @@ export default function AppointmentsPage() {
       </div>
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-1">
-            <AppointmentForm patients={patients} physicians={physicians}/>
+            <AppointmentForm patients={allPatients} physicians={allPhysicians}/>
         </div>
         <div className="lg:col-span-2">
             <Card>
@@ -41,8 +45,8 @@ export default function AppointmentsPage() {
                         </TableHeader>
                         <TableBody>
                             {sortedAppointments.map(appointment => {
-                                const patient = patients.find(p => p.id === appointment.patientId);
-                                const physician = physicians.find(p => p.id === appointment.physicianId);
+                                const patient = allPatients.find(p => p.id === appointment.patientId);
+                                const physician = allPhysicians.find(p => p.id === appointment.physicianId);
                                 return (
                                 <TableRow key={appointment.id}>
                                     <TableCell className="font-medium">{patient?.name || 'N/A'}</TableCell>
