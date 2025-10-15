@@ -34,7 +34,7 @@ const prompt = ai.definePrompt({
   prompt: `You are a helpful AI assistant that answers health-related questions.
 
   The user has asked the following question:
-  {{query}}
+  "{{query}}"
 
   If an answer was found in the FAQ knowledge base, it is provided here:
   {{#if faqAnswer}}
@@ -44,8 +44,8 @@ const prompt = ai.definePrompt({
   {{/if}}
 
   If an answer was found in the FAQ knowledge base, use that to answer the question.
-  If no answer was found, try to answer the question, but if you can't, set escalate to true.
-  `,
+  If no answer was found, try to answer the question, but if you can't find a good answer or if the query seems urgent or serious, set escalate to true.
+  Otherwise, set escalate to false and provide a helpful response.`,
 });
 
 const intelligentQueryTriageFlow = ai.defineFlow(
@@ -54,7 +54,7 @@ const intelligentQueryTriageFlow = ai.defineFlow(
     inputSchema: IntelligentQueryTriageInputSchema,
     outputSchema: IntelligentQueryTriageOutputSchema,
   },
-  async input => {
+  async (input) => {
     const {output} = await prompt(input);
     return output!;
   }

@@ -37,7 +37,8 @@ export async function handleQueryTriage(
   try {
     const faqMatch = faqs.find(
       (faq) =>
-        faq.question.toLowerCase().includes(query.toLowerCase())
+        faq.question.toLowerCase().includes(query.toLowerCase()) ||
+        query.toLowerCase().includes(faq.question.toLowerCase())
     );
 
     const result = await intelligentQueryTriage({
@@ -46,9 +47,9 @@ export async function handleQueryTriage(
     });
 
     return { data: result, query };
-  } catch (e) {
-    console.error(e);
-    return { error: 'Failed to process the query. Please try again.' };
+  } catch (e: any) {
+    console.error('[handleQueryTriage Error]', e);
+    return { query, error: e.message || 'Failed to process the query. Please try again.' };
   }
 }
 
@@ -328,7 +329,7 @@ export async function handleSymptomEvaluation(
     const result = await evaluateSymptoms(validatedFields.data);
     return { data: result };
   } catch (e: any) {
-    console.error(e);
+    console.error('[handleSymptomEvaluation Error]', e);
     return { error: e.message || 'An unknown error occurred during AI evaluation.' };
   }
 }
