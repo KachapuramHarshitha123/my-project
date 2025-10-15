@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useEffect, useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useState, useEffect } from "react";
+import { useFormState, useFormStatus } from "react-dom";
 import {
   Dialog,
   DialogContent,
@@ -34,16 +34,17 @@ function SubmitButton() {
 export function PatientRegistrationForm() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
-  const [state, formAction] = useActionState(registerPatient, null);
+  const [state, formAction] = useFormState(registerPatient, null);
 
   useEffect(() => {
-    if (state?.status === 'success') {
+    if (!state) return;
+    if (state.status === 'success') {
       toast({
         title: "Success",
         description: state.message,
       });
       setOpen(false);
-    } else if (state?.status === 'error') {
+    } else if (state.status === 'error') {
       toast({
         title: "Error",
         description: state.message,

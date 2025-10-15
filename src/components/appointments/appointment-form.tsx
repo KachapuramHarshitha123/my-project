@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useActionState, useEffect, useRef } from "react";
-import { useFormStatus } from "react-dom";
+import { useState, useEffect, useRef } from "react";
+import { useFormState, useFormStatus } from "react-dom";
 import { scheduleAppointment } from "@/lib/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -33,29 +33,21 @@ export function AppointmentForm({ physicians }: AppointmentFormProps) {
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
-  const [state, formAction, pending] = useActionState(scheduleAppointment, null);
+  const [state, formAction] = useFormState(scheduleAppointment, null);
 
   useEffect(() => {
-    if (state) {
-      toast({
-        title: state.status === 'success' ? 'Success' : 'Error',
-        description: state.message,
-        variant: state.status === 'error' ? 'destructive' : 'default',
-      });
-      if (state.status === 'success') {
-        setDate(undefined);
-        formRef.current?.reset();
-      }
+    if (!state) return;
+    
+    toast({
+      title: state.status === 'success' ? 'Success' : 'Error',
+      description: state.message,
+      variant: state.status === 'error' ? 'destructive' : 'default',
+    });
+    if (state.status === 'success') {
+      setDate(undefined);
+      formRef.current?.reset();
     }
   }, [state, toast]);
-
-  // We add this effect to clear the date when the form is not pending (i.e. after a submission)
-  useEffect(() => {
-    if (!pending) {
-      setDate(undefined);
-    }
-  }, [pending]);
-
 
   return (
     <Card>

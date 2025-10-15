@@ -1,8 +1,7 @@
 
 'use client';
 
-import { useActionState, useEffect, useRef } from 'react';
-import { useFormStatus } from 'react-dom';
+import { useFormState, useFormStatus } from 'react-dom';
 import { Bot, Loader2, Send, User } from 'lucide-react';
 
 import { handleQueryTriage, type QueryState } from '@/lib/actions';
@@ -26,14 +25,7 @@ function SubmitButton() {
 }
 
 export function QueryTriage() {
-  const [state, formAction, pending] = useActionState<QueryState, FormData>(handleQueryTriage, {});
-  const formRef = useRef<HTMLFormElement>(null);
-  
-  useEffect(() => {
-    if (!pending && state.data) {
-        formRef.current?.reset();
-    }
-  }, [pending, state.data]);
+  const [state, formAction] = useFormState<QueryState, FormData>(handleQueryTriage, {});
 
   return (
     <Card>
@@ -77,8 +69,11 @@ export function QueryTriage() {
             )}
         </div>
         <form
-          ref={formRef}
-          action={formAction}
+          action={(formData) => {
+            formAction(formData);
+            const form = document.querySelector('form');
+            form?.reset();
+          }}
           className="mt-4 flex items-center gap-2"
         >
           <Input name="query" placeholder="e.g., 'What are the symptoms of the flu?'" required />

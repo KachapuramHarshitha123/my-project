@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useActionState, useRef, useEffect } from 'react';
-import { useFormStatus } from 'react-dom';
+import { useState, useRef, useEffect } from 'react';
+import { useFormState, useFormStatus } from 'react-dom';
 import { handleSymptomEvaluation, type SymptomEvaluationState } from '@/lib/actions';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -94,15 +94,8 @@ function SymptomCheckerResults({ state }: { state: SymptomEvaluationState }) {
 
 
 export default function SymptomEvaluatorPage() {
-  const [state, formAction, pending] = useActionState<SymptomEvaluationState, FormData>(handleSymptomEvaluation, {});
+  const [state, formAction] = useFormState<SymptomEvaluationState, FormData>(handleSymptomEvaluation, {});
   const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (!pending && state.data) {
-      // Do not reset the form on success to allow users to see their input
-    }
-  }, [pending, state]);
-
 
   return (
     <div className="flex flex-col gap-6">

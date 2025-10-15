@@ -9,7 +9,7 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-      <div className="min-h-screen w-full bg-background" suppressHydrationWarning>
+      <div className="min-h-screen w-full bg-background">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
             <div className="flex items-center gap-4">
                 <Link href="/dashboard" key="dashboard-link">
@@ -22,7 +22,7 @@ export default function AppLayout({
               <UserNav />
             </div>
           </header>
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6" suppressHydrationWarning>
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6">
             {children}
           </main>
       </div>

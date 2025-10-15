@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useEffect, useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useState, useEffect } from "react";
+import { useFormState, useFormStatus } from "react-dom";
 import {
   Dialog,
   DialogContent,
@@ -40,16 +40,17 @@ export function UpdateInventoryItemForm({ item }: UpdateInventoryItemFormProps) 
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   
-  const [state, formAction] = useActionState(updateInventoryItem, null);
+  const [state, formAction] = useFormState(updateInventoryItem, null);
 
   useEffect(() => {
-    if (state?.status === 'success') {
+    if (!state) return;
+    if (state.status === 'success') {
       toast({
         title: "Success",
         description: state.message,
       });
       setOpen(false);
-    } else if (state?.status === 'error') {
+    } else if (state.status === 'error') {
       toast({
         title: "Error",
         description: state.message,
