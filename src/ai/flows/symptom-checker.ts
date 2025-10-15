@@ -57,8 +57,8 @@ const symptomCheckerPrompt = ai.definePrompt({
         - Include the doctor's name, specialization, and department.
 
     4.  **Categorize Departments:**
-        - Create a summary of the recommended doctors by their department.
-        - The output should be an array of objects, where each object contains the department name and the count of recommended doctors in that department. For example: [ { "department": "Cardiology", "count": 1 }, { "department": "General Medicine", "count": 2 } ]. This should be derived from the list of doctors you recommend.
+        - From the list of doctors you just recommended, create a summary of the recommended doctors grouped by their department.
+        - The output should be an array of objects, where each object contains the department name and the count of recommended doctors in that department. For example: [ { "department": "Cardiology", "count": 1 }, { "department": "General Medicine", "count": 2 } ].
 
     Generate a response in the specified JSON format.
   `,
