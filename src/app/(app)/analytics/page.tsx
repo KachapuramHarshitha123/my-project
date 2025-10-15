@@ -61,13 +61,13 @@ export default function AnalyticsPage() {
       <Card className="col-span-1 lg:col-span-3">
           <CardHeader>
             <CardTitle>Patient Attendance</CardTitle>
-            <CardContent>
-                <AttendanceChart 
-                    today={appointmentsToday}
-                    yesterday={appointmentsYesterday}
-                />
-            </CardContent>
           </CardHeader>
+          <CardContent>
+              <AttendanceChart 
+                  today={appointmentsToday}
+                  yesterday={appointmentsYesterday}
+              />
+          </CardContent>
       </Card>
     </div>
   );
