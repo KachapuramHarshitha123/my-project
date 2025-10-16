@@ -16,7 +16,7 @@ import { Separator } from '@/components/ui/separator';
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="w-full">
+    <Button type="submit" disabled={pending} className="w-full" suppressHydrationWarning>
       {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       Evaluate Symptoms
     </Button>
