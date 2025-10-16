@@ -70,19 +70,20 @@ const knowledgeDB: DiseaseInfo[] = knowledgeBaseData
     .split('\n')
     .slice(2) // Skip header and separator
     .map(line => {
-        const parts = line.split('|').map(s => s.trim()).slice(1, -1); // remove first and last empty strings
+        const parts = line.split('|').map(s => s.trim());
+        if (parts.length < 11) return null; // Handle empty lines or malformed rows
         return {
-            disease: parts[0] || '',
-            symptoms: parts[1] || '',
-            duration: parts[2] || '',
-            chronic: parts[3] || '',
-            department: parts[4] || '',
-            doctors: parts[5] || '',
-            urgency: parts[6] || '',
-            medication: parts[7] || '',
-            inventory: parts[8] || '',
+            disease: parts[1] || '',
+            symptoms: parts[2] || '',
+            duration: parts[3] || '',
+            chronic: parts[4] || '',
+            department: parts[5] || '',
+            doctors: parts[6] || '',
+            urgency: parts[7] || '',
+            medication: parts[8] || '',
+            inventory: parts[9] || '',
         };
-    });
+    }).filter((item): item is DiseaseInfo => item !== null);
 
 const findDiseaseInfo = ai.defineTool(
     {
@@ -120,23 +121,6 @@ const findDiseaseInfo = ai.defineTool(
 );
 
 
-const triagePrompt = ai.definePrompt({
-    name: 'triagePrompt',
-    input: { schema: IntelligentQueryTriageInputSchema },
-    output: { schema: IntelligentQueryTriageOutputSchema },
-    tools: [findDiseaseInfo],
-    prompt: `You are an expert medical triage assistant. Your goal is to answer user questions based *only* on the information available in the provided knowledge base using the 'findDiseaseInfo' tool.
-
-    - Analyze the user's query: '{{query}}'
-    - Use the 'findDiseaseInfo' tool to search for relevant diseases or symptoms.
-    - If you find relevant information, synthesize it into a helpful, clear, and concise answer. Present the information in a readable format (e.g., using bullet points).
-    - Determine if the situation requires escalation. A query should be escalated if the urgency level is 'High' or 'Critical', or if you cannot find any information in the knowledge base.
-    - If you cannot find any information, your answer MUST be: "I could not find any details for your query in the knowledge base. I recommend speaking to a professional for more information." and you MUST set escalate to true.
-    - Do not make up information. Stick strictly to the tool's output.
-    `,
-});
-
-
 const intelligentQueryTriageFlow = ai.defineFlow(
   {
     name: 'intelligentQueryTriageFlow',
@@ -144,15 +128,29 @@ const intelligentQueryTriageFlow = ai.defineFlow(
     outputSchema: IntelligentQueryTriageOutputSchema,
   },
   async (input) => {
-    const { output } = await triagePrompt(input);
-    if (!output) {
+    const searchResults = await findDiseaseInfo({ diseaseOrSymptom: input.query });
+
+    if (searchResults.length > 0) {
+      const result = searchResults[0]; // Take the first best match
+      const answer = `Based on your query, I found information on **${result.disease}**:
+- **Symptoms**: ${result.symptoms}
+- **Chronic Condition**: ${result.isChronic}
+- **Recommended Department**: ${result.department}
+- **Urgency Level**: ${result.urgency}
+- **Suggested Medication**: ${result.medication}
+- **Inventory Needs**: ${result.inventory}`;
+
+      const shouldEscalate = result.urgency.toLowerCase() === 'high' || result.urgency.toLowerCase() === 'critical';
+
       return {
-        answer: "I'm sorry, I was unable to process your request. Please try again.",
-        escalate: true,
+        answer,
+        escalate: shouldEscalate,
       };
     }
-    return output;
+
+    return {
+      answer: "I could not find any details for your query in the knowledge base. I recommend speaking to a professional for more information.",
+      escalate: true,
+    };
   }
 );
-
-    
