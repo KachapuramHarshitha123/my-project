@@ -133,6 +133,7 @@ export default function CareBotPage() {
         const recognition = new SpeechRecognition();
         recognition.continuous = false;
         recognition.lang = 'en-US';
+        
         recognition.onresult = (event) => {
           setQuery(event.results[0][0].transcript);
           setIsListening(false);
@@ -144,17 +145,23 @@ export default function CareBotPage() {
         recognition.onend = () => {
           setIsListening(false);
         };
+        
         recognitionRef.current = recognition;
+        
+        return () => {
+            recognition.stop();
+        };
       }
     }
   }, []);
 
   const handleVoiceInput = () => {
-    if (recognitionRef.current) {
+    const recognition = recognitionRef.current;
+    if (recognition) {
       if (isListening) {
-        recognitionRef.current.stop();
+        recognition.stop();
       } else {
-        recognitionRef.current.start();
+        recognition.start();
       }
       setIsListening(!isListening);
     } else {
