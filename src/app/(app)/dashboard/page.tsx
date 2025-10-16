@@ -38,12 +38,6 @@ const features = [
         href: "/analytics",
         icon: LineChart,
     },
-     {
-        title: "FAQ & Triage",
-        description: "Find answers and use AI for triage.",
-        href: "/faq",
-        icon: ClipboardList,
-    },
     {
         title: "Symptom Evaluator",
         description: "Evaluate symptoms and predict chronicness.",

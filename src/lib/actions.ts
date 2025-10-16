@@ -3,48 +3,9 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
 import { evaluateSymptoms } from '@/ai/flows/disease-chronicness-flow';
 import { appointments, inventory, physicians, patients } from '@/lib/data';
 import { SymptomEvaluationOutputSchema, SymptomEvaluationInputSchema } from '@/lib/schemas';
-
-const QuerySchema = z.object({
-  query: z.string().min(1, 'Query cannot be empty.'),
-});
-
-export type QueryState = {
-  data?: {
-    answer: string;
-    escalate: boolean;
-  };
-  error?: string;
-  query?: string;
-};
-
-export async function handleQueryTriage(
-  prevState: QueryState,
-  formData: FormData
-): Promise<QueryState> {
-  const validatedFields = QuerySchema.safeParse({
-    query: formData.get('query'),
-  });
-
-  if (!validatedFields.success) {
-    return { error: 'Please enter a valid query.' };
-  }
-  const { query } = validatedFields.data;
-
-  try {
-    const result = await intelligentQueryTriage({
-      query,
-    });
-
-    return { data: result, query };
-  } catch (e: any) {
-    console.error('[handleQueryTriage Error]', e);
-    return { query, error: e.message || 'Failed to process the query. Please try again.' };
-  }
-}
 
 const AppointmentSchema = z.object({
   patientName: z.string().min(1, 'Patient name is required.'),

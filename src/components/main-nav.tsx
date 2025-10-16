@@ -21,7 +21,6 @@ const links = [
   { href: "/appointments", label: "Appointments", icon: Calendar },
   { href: "/inventory", label: "Inventory", icon: Archive },
   { href: "/analytics", label: "Analytics", icon: LineChart },
-  { href: "/faq", label: "FAQ", icon: HelpCircle },
   { href: "/symptom-evaluator", label: "Symptom Evaluator", icon: Activity },
 ];
 
