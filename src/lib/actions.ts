@@ -93,13 +93,13 @@ export async function scheduleAppointment(
 
   // Simulate sending an email to the doctor
   console.log(`---
-  Sending Email...
-  To: 23eg105e25@anurag.edu.in
-  Subject: New Appointment Scheduled
+Sending Email...
+To: 23eg105e25@anurag.edu.in
+Subject: New Appointment Scheduled
 
-  Dear Dr. ${physician.name},
-  You have an appointment scheduled to treat the patient ${patientName} on ${date.toLocaleDateString()}. Please ensure availability for the consultation.
-  ---`);
+Dear Dr. ${physician.name},
+You have an appointment scheduled to treat the patient ${patientName} on ${date.toLocaleDateString()}. Please ensure availability for the consultation.
+---`);
 
 
   revalidatePath('/', 'layout');
