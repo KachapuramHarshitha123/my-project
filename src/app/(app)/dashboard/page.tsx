@@ -10,6 +10,7 @@ import {
   ClipboardList,
   HeartPulse,
   Activity,
+  Bot,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,12 @@ const features = [
         description: "Evaluate symptoms and predict chronicness.",
         href: "/symptom-evaluator",
         icon: Activity,
+    },
+    {
+        title: "CareBot",
+        description: "Interact with an AI assistant for insights.",
+        href: "/carebot",
+        icon: Bot,
     }
 ];
 

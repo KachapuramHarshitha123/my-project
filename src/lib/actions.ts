@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { evaluateSymptoms } from '@/ai/flows/disease-chronicness-flow';
 import { appointments, inventory, physicians, patients } from '@/lib/data';
 import { SymptomEvaluationOutputSchema, SymptomEvaluationInputSchema } from '@/lib/schemas';
+import { handleCareBotQuery, type CareBotOutput } from '@/ai/flows/carebot-flow';
 
 const AppointmentSchema = z.object({
   patientName: z.string().min(1, 'Patient name is required.'),
@@ -296,4 +297,32 @@ export async function handleSymptomEvaluation(
     console.error('[handleSymptomEvaluation Error]', e);
     return { error: e.message || 'An unknown error occurred during AI evaluation.' };
   }
+}
+
+export type CareBotState = {
+    data?: CareBotOutput;
+    error?: string;
+    fieldErrors?: any;
+};
+
+export async function askCareBot(
+    prevState: CareBotState,
+    formData: FormData
+): Promise<CareBotState> {
+    const query = formData.get('query') as string;
+
+    if (!query) {
+        return {
+            error: 'Query is required.',
+        };
+    }
+
+    try {
+        const result = await handleCareBotQuery({ query });
+        revalidatePath('/carebot');
+        return { data: result };
+    } catch (e: any) {
+        console.error('[askCareBot Error]', e);
+        return { error: e.message || 'An unknown error occurred with CareBot.' };
+    }
 }
