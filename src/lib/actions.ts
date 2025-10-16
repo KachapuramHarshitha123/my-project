@@ -106,6 +106,15 @@ Dear Dr. ${physician.name},
 You have an appointment scheduled to treat the patient ${patientName} on ${date.toLocaleDateString()}. Please ensure availability for the consultation.
 ---`);
 
+  // Simulate sending a WhatsApp message
+  console.log(`---
+Sending WhatsApp Message...
+To: 9133492725
+
+Dear Dr. ${physician.name},
+You have an appointment scheduled to treat the patient ${patientName}.
+---`);
+
 
   revalidatePath('/', 'layout');
   return {
