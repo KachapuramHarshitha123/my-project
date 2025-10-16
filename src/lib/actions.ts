@@ -5,8 +5,8 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { evaluateSymptoms } from '@/ai/flows/disease-chronicness-flow';
 import { appointments, inventory, physicians, patients } from '@/lib/data';
-import { SymptomEvaluationOutputSchema, SymptomEvaluationInputSchema } from '@/lib/schemas';
-import { handleCareBotQuery, type CareBotOutput } from '@/ai/flows/carebot-flow';
+import { SymptomEvaluationOutputSchema, SymptomEvaluationInputSchema, type CareBotOutput } from '@/lib/schemas';
+import { handleCareBotQuery } from '@/ai/flows/carebot-flow';
 
 const AppointmentSchema = z.object({
   patientName: z.string().min(1, 'Patient name is required.'),

@@ -2,6 +2,7 @@
 'use server';
 
 import { ai } from '@/ai/genkit';
+import { CareBotOutputSchema, type CareBotOutput } from '@/lib/schemas';
 import { z } from 'zod';
 
 const knowledgeBaseData = `
@@ -280,14 +281,6 @@ You MUST also determine the best way to visualize the data from the tool. Valid 
 If the query is ambiguous, ask a clarifying question.
 If no tool can answer the question, state that you cannot answer and recommend a human expert.
 Your final output MUST be a JSON object with 'answer', 'chartType', and 'chartData' (as a JSON string).`;
-
-export const CareBotOutputSchema = z.object({
-    answer: z.string().describe("A concise, one-line answer to the user's query."),
-    chartType: z.enum(['bar', 'pie', 'table']).optional().describe("The suggested chart type for visualization."),
-    chartData: z.string().optional().describe("The data for the chart, as a JSON string."),
-});
-
-export type CareBotOutput = z.infer<typeof CareBotOutputSchema>;
 
 const careBotFlow = ai.defineFlow(
     {

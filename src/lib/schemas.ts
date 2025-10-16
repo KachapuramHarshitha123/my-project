@@ -19,3 +19,10 @@ export const SymptomEvaluationOutputSchema = z.object({
   availableDoctors: z.string().optional().describe('The available doctors for the department.'),
 });
 export type SymptomEvaluationOutput = z.infer<typeof SymptomEvaluationOutputSchema>;
+
+export const CareBotOutputSchema = z.object({
+    answer: z.string().describe("A concise, one-line answer to the user's query."),
+    chartType: z.enum(['bar', 'pie', 'table']).optional().describe("The suggested chart type for visualization."),
+    chartData: z.string().optional().describe("The data for the chart, as a JSON string."),
+});
+export type CareBotOutput = z.infer<typeof CareBotOutputSchema>;
