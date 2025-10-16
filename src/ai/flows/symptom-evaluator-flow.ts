@@ -27,27 +27,6 @@ const SymptomExtractorSchema = z.object({
   symptom3: z.string().describe('The third most prominent symptom.'),
 });
 
-const prompt = ai.definePrompt({
-  name: 'symptomEvaluatorPrompt',
-  input: { schema: SymptomEvaluatorInputSchema },
-  output: { schema: SymptomEvaluatorOutputSchema },
-  tools: [findDiseaseFromSymptoms],
-  prompt: `You are an expert medical triage AI. Your first step is to identify the disease using the provided tool, then assess severity and recommend a department.
-
-  Patient Information:
-  - Name: {{name}}
-  - Age: {{age}}
-  - Weight: {{weight}} kg
-  - Height: {{height}} cm
-  - Symptoms: {{symptoms}}
-  - Symptom Duration: {{symptomDuration}}
-
-  1.  **Extract the top 3 symptoms** from the symptom description.
-  2.  **Use the 'findDiseaseFromSymptoms' tool** with the extracted symptoms to get the disease name. The tool's output is the definitive diagnosis.
-  3.  **Set the 'diagnosis' field** in your output to the disease name provided by the tool. If the tool returns 'Unknown', use 'Unknown Condition'.
-  4.  **Assess Severity**: Based on the identified disease and the patient's information, determine if the severity is Mild, Moderate, or Severe.
-  5.  **Recommend Department**: Based on the identified disease and severity, suggest the most appropriate medical department (e.g., General Practice, Cardiology, Pediatrics, Emergency).`,
-});
 
 const symptomEvaluatorFlow = ai.defineFlow(
   {
@@ -62,6 +41,7 @@ const symptomEvaluatorFlow = ai.defineFlow(
         input: { schema: z.string() },
         output: { schema: SymptomExtractorSchema },
         prompt: `Extract the three most distinct and medically relevant symptoms from the following text: '{{input}}'`,
+        model: 'gemini-1.5-flash-latest',
     });
 
     const { output: extractedSymptoms } = await symptomExtractorPrompt(input.symptoms);
@@ -91,7 +71,8 @@ const symptomEvaluatorFlow = ai.defineFlow(
         Based on this information and the given diagnosis, provide the following:
         1.  **diagnosis**: Use the exact diagnosis provided: '{{diagnosis}}'.
         2.  **severity**: Determine if the severity is Mild, Moderate, or Severe.
-        3.  **recommendedDepartment**: Suggest the most appropriate medical department (e.g., General Practice, Cardiology, Emergency).`
+        3.  **recommendedDepartment**: Suggest the most appropriate medical department (e.g., General Practice, Cardiology, Emergency).`,
+        model: 'gemini-1.5-flash-latest',
     });
 
     const { output } = await evaluationPrompt({ patientInfo: input, diagnosis: disease });

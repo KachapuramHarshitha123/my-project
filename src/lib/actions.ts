@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
 import { evaluateSymptoms } from '@/ai/flows/symptom-evaluator-flow';
-import { predictChronicDisease } from '@/ai/flows/disease-chronicness-flow';
+import { findDiseaseFromSymptoms, predictChronicDisease } from '@/ai/flows/disease-chronicness-flow';
 import { faqs, appointments, inventory, physicians, patients } from '@/lib/data';
 import { SymptomEvaluatorOutputSchema, SymptomEvaluatorInputSchema, PredictChronicDiseaseOutputSchema, PredictChronicDiseaseInputSchema } from '@/lib/schemas';
 
