@@ -117,8 +117,4 @@ export const inventory: InventoryItem[] = [
 ];
 
 
-export const predictionHistory: PredictionHistory[] = [
-    { id: 'hist-1', patientName: 'John Doe', age: 35, symptoms: 'Fever, Cough, Headache', predictedDisease: 'Flu', isChronic: false, predictionDate: '2024-05-01T10:00:00Z' },
-    { id: 'hist-2', patientName: 'Jane Smith', age: 42, symptoms: 'Headache, Nausea, Sensitivity to light', predictedDisease: 'Migraine', isChronic: true, predictionDate: '2024-05-02T11:00:00Z' },
-    { id: 'hist-3', patientName: 'Peter Jones', age: 58, symptoms: 'Wheezing, Shortness of breath, Chest tightness', predictedDisease: 'Asthma', isChronic: true, predictionDate: '2024-05-03T12:00:00Z' },
-];
+export const predictionHistory: PredictionHistory[] = [];
