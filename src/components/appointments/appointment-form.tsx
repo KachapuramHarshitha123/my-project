@@ -58,7 +58,7 @@ export function AppointmentForm({ physicians }: AppointmentFormProps) {
         <form ref={formRef} action={handleAction} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="patientName">Patient Name</Label>
-            <Input id="patientName" name="patientName" placeholder="Enter patient name" required />
+            <Input id="patientName" name="patientName" placeholder="Enter patient name" required suppressHydrationWarning />
           </div>
           <div className="space-y-2">
             <Label htmlFor="physicianId">Physician</Label>
