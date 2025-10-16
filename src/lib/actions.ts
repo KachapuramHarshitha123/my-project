@@ -103,6 +103,11 @@ export async function scheduleAppointment(
   }
   const patientId = patient.id;
 
+  const physician = physicians.find(p => p.id === physicianId);
+  if (!physician) {
+    return { message: 'Physician not found.', status: 'error' };
+  }
+
 
   // For demonstration, we'll just check for same-day appointments for a physician
   const conflict = appointments.find(
@@ -131,6 +136,15 @@ export async function scheduleAppointment(
     status: 'Scheduled' as const,
   };
   appointments.push(newAppointment);
+
+  // Simulate sending an email to the doctor
+  console.log(`---
+  New Appointment Scheduled!
+  To: ${physician.email}
+  Patient: ${patientName}
+  Date: ${date.toLocaleDateString()}
+  ---`);
+
 
   revalidatePath('/', 'layout');
   return {

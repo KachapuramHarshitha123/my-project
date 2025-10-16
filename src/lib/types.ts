@@ -21,6 +21,7 @@ export type Physician = {
   name: string;
   specialty: string;
   avatarId: string;
+  email: string;
 };
 
 export type Appointment = {

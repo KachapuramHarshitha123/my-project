@@ -2,8 +2,8 @@
 import type { Patient, Physician, Appointment, FAQ, InventoryItem } from './types';
 
 export const physicians: Physician[] = [
-  { id: 'physician-1', name: 'Dr. Evelyn Reed', specialty: 'General Practice', avatarId: 'physician-1' },
-  { id: 'physician-2', name: 'Dr. Marcus Chen', specialty: 'Cardiology', avatarId: 'physician-2' },
+  { id: 'physician-1', name: 'Dr. Evelyn Reed', specialty: 'General Practice', avatarId: 'physician-1', email: 'e.reed@clinicops.com' },
+  { id: 'physician-2', name: 'Dr. Marcus Chen', specialty: 'Cardiology', avatarId: 'physician-2', email: 'm.chen@clinicops.com' },
 ];
 
 export const patients: Patient[] = [
