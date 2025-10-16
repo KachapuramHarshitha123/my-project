@@ -11,16 +11,13 @@ import {
   Legend,
   Bar,
 } from "recharts";
-import type { PredictionHistory } from "@/lib/types";
 
-interface PredictionHistoryChartProps {
-    history: PredictionHistory[];
+interface PredictionDataChartProps {
+    chronicCount: number;
+    nonChronicCount: number;
 }
 
-export function PredictionHistoryChart({ history }: PredictionHistoryChartProps) {
-    const chronicCount = history.filter(h => h.isChronic).length;
-    const nonChronicCount = history.filter(h => !h.isChronic).length;
-
+export function PredictionHistoryChart({ chronicCount, nonChronicCount }: PredictionDataChartProps) {
     const data = [
         { name: 'Chronic', count: chronicCount, fill: 'hsl(var(--destructive))' },
         { name: 'Non-Chronic', count: nonChronicCount, fill: 'hsl(var(--secondary))' },

@@ -13,9 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, AlertTriangle, Bot, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { PredictionHistoryChart } from '@/components/analytics/prediction-history-chart';
-import { predictionHistory } from '@/lib/data';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { type PredictionHistory } from '@/lib/types';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -27,7 +25,7 @@ function SubmitButton() {
   );
 }
 
-function PredictionResults({ state, history }: { state: PredictChronicDiseaseState, history: PredictionHistory[] }) {
+function PredictionResults({ state }: { state: PredictChronicDiseaseState }) {
   if (state.error) {
     return (
       <Alert variant="destructive">
@@ -43,6 +41,9 @@ function PredictionResults({ state, history }: { state: PredictChronicDiseaseSta
   }
 
   const { disease, isChronic, reasoning, department, availableDoctors } = state.data;
+  const chronicCount = 9;
+  const nonChronicCount = 11;
+
 
   return (
     <div className="space-y-6">
@@ -88,17 +89,15 @@ function PredictionResults({ state, history }: { state: PredictChronicDiseaseSta
         </CardContent>
         </Card>
         
-        {history.length > 0 && (
-            <Card>
-                <CardHeader>
-                    <CardTitle>Prediction History Analysis</CardTitle>
-                    <CardDescription>Breakdown of chronic vs. non-chronic predictions.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <PredictionHistoryChart history={history} />
-                </CardContent>
-            </Card>
-        )}
+        <Card>
+            <CardHeader>
+                <CardTitle>Knowledge Base Distribution</CardTitle>
+                <CardDescription>Breakdown of chronic vs. non-chronic diseases in the system.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <PredictionHistoryChart chronicCount={chronicCount} nonChronicCount={nonChronicCount} />
+            </CardContent>
+        </Card>
     </div>
   );
 }
@@ -170,7 +169,7 @@ export default function ChronicDiseasePredictorPage() {
             </Card>
 
             <div className="lg:col-span-3 space-y-6">
-                <PredictionResults state={state} history={predictionHistory} />
+                <PredictionResults state={state} />
             </div>
         </div>
     </div>
