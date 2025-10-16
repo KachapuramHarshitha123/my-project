@@ -4,10 +4,9 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
-import { evaluateSymptoms } from '@/ai/flows/symptom-evaluator-flow';
 import { predictChronicDisease } from '@/ai/flows/disease-chronicness-flow';
 import { faqs, appointments, inventory, physicians, patients, predictionHistory } from '@/lib/data';
-import { SymptomEvaluatorOutputSchema, SymptomEvaluatorInputSchema, PredictChronicDiseaseOutputSchema, PredictChronicDiseaseInputSchema } from '@/lib/schemas';
+import { PredictChronicDiseaseOutputSchema, PredictChronicDiseaseInputSchema } from '@/lib/schemas';
 
 const QuerySchema = z.object({
   query: z.string().min(1, 'Query cannot be empty.'),
@@ -311,43 +310,6 @@ export async function updateInventoryItem(
         message: 'Inventory stock updated successfully!',
         status: 'success',
     };
-}
-
-
-const SymptomEvaluationRequestSchema = SymptomEvaluatorInputSchema;
-
-export type SymptomEvaluationState = {
-  data?: z.infer<typeof SymptomEvaluatorOutputSchema>;
-  error?: string;
-  fieldErrors?: any;
-};
-
-export async function handleSymptomEvaluation(
-  prevState: SymptomEvaluationState,
-  formData: FormData
-): Promise<SymptomEvaluationState> {
-    const rawData = Object.fromEntries(formData.entries());
-    const validatedFields = SymptomEvaluationRequestSchema.safeParse({
-      ...rawData,
-      age: parseInt(rawData.age as string, 10),
-      weight: parseFloat(rawData.weight as string),
-      height: parseFloat(rawData.height as string),
-    });
-
-  if (!validatedFields.success) {
-    return {
-      error: 'Invalid form data. Please check your inputs.',
-      fieldErrors: validatedFields.error.flatten().fieldErrors,
-    };
-  }
-
-  try {
-    const result = await evaluateSymptoms(validatedFields.data);
-    return { data: result };
-  } catch (e: any) {
-    console.error('[handleSymptomEvaluation Error]', e);
-    return { error: e.message || 'An unknown error occurred during AI evaluation.' };
-  }
 }
 
 export type PredictChronicDiseaseState = {

@@ -45,12 +45,6 @@ const features = [
         icon: ClipboardList,
     },
     {
-        title: "Symptom Evaluator",
-        description: "Let an AI evaluate patient symptoms.",
-        href: "/symptom-evaluator",
-        icon: HeartPulse,
-    },
-    {
         title: "Chronic Disease Predictor",
         description: "Predict chronicness based on symptoms.",
         href: "/chronic-disease-predictor",
