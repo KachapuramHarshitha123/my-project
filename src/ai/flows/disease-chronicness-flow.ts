@@ -4,17 +4,17 @@
 /**
  * @fileOverview A flow that predicts if a disease is chronic based on symptoms.
  *
- * - predictChronicDisease - A function that handles the prediction.
- * - PredictChronicDiseaseInput - The input type for the predictChronicDisease function.
- * - PredictChronicDiseaseOutput - The return type for the predictChronicDisease function.
+ * - evaluateSymptoms - A function that handles the prediction.
+ * - SymptomEvaluationInput - The input type for the evaluateSymptoms function.
+ * - SymptomEvaluationOutput - The return type for the evaluateSymptoms function.
  */
 
 import { ai } from '@/ai/genkit';
-import { PredictChronicDiseaseInputSchema, PredictChronicDiseaseOutputSchema } from '@/lib/schemas';
+import { SymptomEvaluationInputSchema, SymptomEvaluationOutputSchema } from '@/lib/schemas';
 import { z } from 'genkit';
 
 
-export async function predictChronicDisease(input: z.infer<typeof PredictChronicDiseaseInputSchema>): Promise<z.infer<typeof PredictChronicDiseaseOutputSchema>> {
+export async function evaluateSymptoms(input: z.infer<typeof SymptomEvaluationInputSchema>): Promise<z.infer<typeof SymptomEvaluationOutputSchema>> {
   // This is a wrapper, we will just call the flow directly for simplicity in the UI
   const result = await diseaseChronicnessFlow(input);
   return result;
@@ -133,8 +133,8 @@ export const findDiseaseFromSymptoms = ai.defineTool(
 const diseaseChronicnessFlow = ai.defineFlow(
   {
     name: 'diseaseChronicnessFlow',
-    inputSchema: PredictChronicDiseaseInputSchema,
-    outputSchema: PredictChronicDiseaseOutputSchema,
+    inputSchema: SymptomEvaluationInputSchema,
+    outputSchema: SymptomEvaluationOutputSchema,
   },
   async (input) => {
     const { disease, isChronic, department, availableDoctors } = await findDiseaseFromSymptoms({

@@ -45,9 +45,9 @@ const features = [
         icon: ClipboardList,
     },
     {
-        title: "Chronic Disease Predictor",
-        description: "Predict chronicness based on symptoms.",
-        href: "/chronic-disease-predictor",
+        title: "Symptom Evaluator",
+        description: "Evaluate symptoms and predict chronicness.",
+        href: "/symptom-evaluator",
         icon: Activity,
     }
 ];

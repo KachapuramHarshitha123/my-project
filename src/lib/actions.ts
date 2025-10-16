@@ -4,9 +4,9 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
-import { predictChronicDisease } from '@/ai/flows/disease-chronicness-flow';
+import { evaluateSymptoms } from '@/ai/flows/disease-chronicness-flow';
 import { faqs, appointments, inventory, physicians, patients, predictionHistory } from '@/lib/data';
-import { PredictChronicDiseaseOutputSchema, PredictChronicDiseaseInputSchema } from '@/lib/schemas';
+import { SymptomEvaluationOutputSchema, SymptomEvaluationInputSchema } from '@/lib/schemas';
 
 const QuerySchema = z.object({
   query: z.string().min(1, 'Query cannot be empty.'),
@@ -312,18 +312,19 @@ export async function updateInventoryItem(
     };
 }
 
-export type PredictChronicDiseaseState = {
-  data?: z.infer<typeof PredictChronicDiseaseOutputSchema>;
+export type SymptomEvaluationState = {
+  data?: z.infer<typeof SymptomEvaluationOutputSchema>;
   error?: string;
   fieldErrors?: any;
 };
 
-export async function handleChronicDiseasePrediction(
-  prevState: PredictChronicDiseaseState,
+
+export async function handleSymptomEvaluation(
+  prevState: SymptomEvaluationState,
   formData: FormData
-): Promise<PredictChronicDiseaseState> {
+): Promise<SymptomEvaluationState> {
     const rawData = Object.fromEntries(formData.entries());
-    const validatedFields = PredictChronicDiseaseInputSchema.safeParse(rawData);
+    const validatedFields = SymptomEvaluationInputSchema.safeParse(rawData);
 
   if (!validatedFields.success) {
     return {
@@ -333,7 +334,7 @@ export async function handleChronicDiseasePrediction(
   }
 
   try {
-    const result = await predictChronicDisease(validatedFields.data);
+    const result = await evaluateSymptoms(validatedFields.data);
     
     // Save to history
     predictionHistory.push({
@@ -346,10 +347,10 @@ export async function handleChronicDiseasePrediction(
       predictionDate: new Date().toISOString(),
     });
 
-    revalidatePath('/chronic-disease-predictor');
+    revalidatePath('/symptom-evaluator');
     return { data: result };
   } catch (e: any) {
-    console.error('[handleChronicDiseasePrediction Error]', e);
+    console.error('[handleSymptomEvaluation Error]', e);
     return { error: e.message || 'An unknown error occurred during AI evaluation.' };
   }
 }
