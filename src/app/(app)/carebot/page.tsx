@@ -149,7 +149,9 @@ export default function CareBotPage() {
         recognitionRef.current = recognition;
         
         return () => {
-            recognition.stop();
+            if (recognitionRef.current) {
+                recognitionRef.current.stop();
+            }
         };
       }
     }
@@ -160,10 +162,11 @@ export default function CareBotPage() {
     if (recognition) {
       if (isListening) {
         recognition.stop();
+        setIsListening(false);
       } else {
         recognition.start();
+        setIsListening(true);
       }
-      setIsListening(!isListening);
     } else {
       alert('Speech recognition is not supported in your browser.');
     }
