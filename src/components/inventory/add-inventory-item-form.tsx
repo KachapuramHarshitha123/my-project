@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useState, useEffect, useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import {
   Dialog,
   DialogContent,
@@ -34,7 +34,7 @@ function SubmitButton() {
 export function AddInventoryItemForm() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
-  const [state, formAction] = useFormState(addInventoryItem, null);
+  const [state, formAction] = useActionState(addInventoryItem, null);
 
   useEffect(() => {
     if (!state) return;
