@@ -60,9 +60,6 @@ export default function DashboardPage() {
         <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground">
           ClinicOps Dashboard
         </h1>
-        <p className="text-muted-foreground">
-          Your intelligent public health command center.
-        </p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
