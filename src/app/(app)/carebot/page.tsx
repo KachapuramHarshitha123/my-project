@@ -36,7 +36,18 @@ function ResultDisplay({ state }: { state: CareBotState }) {
   }
 
   if (!state.data) {
-    return null;
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                <Bot /> CareBot
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p>Hi! I'm your AI-powered clinical assistant. Ask me anything about your data, like "Which diseases have high urgency?"</p>
+            </CardContent>
+        </Card>
+    );
   }
 
   const { answer, chartType, chartData } = state.data;
@@ -83,6 +94,7 @@ function ResultDisplay({ state }: { state: CareBotState }) {
           </ResponsiveContainer>
         );
         case 'table':
+            if (parsedData.length === 0) return <p>No data available.</p>;
             const headers = parsedData.length > 0 ? Object.keys(parsedData[0]) : [];
             return (
                 <Table>
@@ -94,7 +106,7 @@ function ResultDisplay({ state }: { state: CareBotState }) {
                     <TableBody>
                         {parsedData.map((row: any, index: number) => (
                             <TableRow key={index}>
-                                {headers.map(header => <TableCell key={header}>{row[header]}</TableCell>)}
+                                {headers.map(header => <TableCell key={header}>{String(row[header])}</TableCell>)}
                             </TableRow>
                         ))}
                     </TableBody>
@@ -127,48 +139,65 @@ export default function CareBotPage() {
   const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRecognition) {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = false;
-        recognition.lang = 'en-US';
-        
-        recognition.onresult = (event) => {
-          setQuery(event.results[0][0].transcript);
-          setIsListening(false);
-        };
-        recognition.onerror = (event) => {
-          console.error('Speech recognition error:', event.error);
-          setIsListening(false);
-        };
-        recognition.onend = () => {
-          setIsListening(false);
-        };
-        
-        recognitionRef.current = recognition;
-        
-        return () => {
-            if (recognitionRef.current) {
-                recognitionRef.current.stop();
-            }
-        };
-      }
+    // Check if SpeechRecognition is available in the browser
+    if (typeof window === 'undefined' || !('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+        console.warn("Speech recognition not supported in this browser.");
+        return;
     }
+    
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognitionRef.current = new SpeechRecognition();
+    const recognition = recognitionRef.current;
+
+    recognition.continuous = false;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+        setIsListening(true);
+    };
+
+    recognition.onresult = (event: any) => {
+        setQuery(event.results[0][0].transcript);
+    };
+
+    recognition.onerror = (event: any) => {
+        console.error('Speech recognition error:', event.error);
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            alert("Voice input is blocked. Please enable microphone permissions in your browser settings.")
+        }
+    };
+    
+    recognition.onend = () => {
+        setIsListening(false);
+    };
+
+    // Cleanup function to stop recognition if the component unmounts
+    return () => {
+        if (recognitionRef.current) {
+            recognitionRef.current.stop();
+        }
+    };
   }, []);
 
   const handleVoiceInput = () => {
     const recognition = recognitionRef.current;
-    if (recognition) {
-      if (isListening) {
+    if (!recognition) {
+        alert('Speech recognition is not supported or has failed to initialize.');
+        return;
+    }
+
+    if (isListening) {
         recognition.stop();
-        setIsListening(false);
-      } else {
-        recognition.start();
-        setIsListening(true);
-      }
     } else {
-      alert('Speech recognition is not supported in your browser.');
+        try {
+            recognition.start();
+        } catch (e) {
+            console.error("Error starting speech recognition:", e);
+            // It might already be started, so we try to stop it to reset.
+            if (isListening) {
+              recognition.stop();
+            }
+        }
     }
   };
 
@@ -199,7 +228,7 @@ export default function CareBotPage() {
           </CardContent>
         </Card>
         
-        { (state.data || state.error) && <ResultDisplay state={state} /> }
+        <ResultDisplay state={state} />
 
       </div>
     </div>
