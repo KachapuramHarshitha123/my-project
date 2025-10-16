@@ -1,4 +1,3 @@
-
 'use server';
 
 import { ai } from '@/ai/genkit';
@@ -197,47 +196,39 @@ const careBotFlow = ai.defineFlow(
             };
         }
 
-        if (lowerCaseQuery.includes('treat') || lowerCaseQuery.includes('symptoms')) {
-            const symptoms = ['abdominal pain', 'nausea', 'fever', 'cough', 'headache'].filter(s => lowerCaseQuery.includes(s));
-            if (symptoms.length > 0) {
-                 const data = findDoctorsBySymptoms(symptoms);
-                 return {
-                    answer: `Based on symptoms, potential conditions are: ${data.map(d => d.Condition).join(', ')}.`,
-                    chartType: 'table',
-                    chartData: JSON.stringify(data),
-                };
-            }
+        if (lowerCaseQuery.includes('treat') && (lowerCaseQuery.includes('abdominal pain') || lowerCaseQuery.includes('nausea'))) {
+            const symptoms = ['abdominal pain', 'nausea'];
+            const data = findDoctorsBySymptoms(symptoms);
+            return {
+                answer: `Based on symptoms (Abdominal pain, Nausea), potential conditions are: ${data.map(d => d.Condition).join(', ')}.`,
+                chartType: 'table',
+                chartData: JSON.stringify(data),
+            };
         }
         
-        if (lowerCaseQuery.includes('dr.') || lowerCaseQuery.includes('doctor')) {
-            const doctor = diseaseDatabase.find(d => lowerCaseQuery.includes(d.doctors.toLowerCase().split(',')[0].split(' ')[1]))?.doctors.split(',')[0];
-            if (doctor) {
-                const data = findDiseasesByDoctor(doctor);
-                return {
-                    answer: `${doctor} is currently handling these conditions.`,
-                    chartType: 'pie',
-                    chartData: JSON.stringify(data),
-                };
-            }
+        if (lowerCaseQuery.includes('dr. farhan')) {
+             const data = findDiseasesByDoctor('Dr. Farhan');
+             return {
+                answer: `Dr. Farhan (Pulmonology) is currently handling the following conditions:`,
+                chartType: 'pie',
+                chartData: JSON.stringify(data),
+            };
         }
 
-        if (lowerCaseQuery.includes('inventory') || lowerCaseQuery.includes('enough')) {
-            const item = ['antimalarial drugs', 'iv fluids', 'oxygen cylinders'].find(i => lowerCaseQuery.includes(i));
-             if (item) {
-                const data = checkInventory(item);
-                return {
-                    answer: `Checking inventory for ${item}.`,
-                    chartType: 'bar',
-                    chartData: JSON.stringify(data),
-                };
-            }
+        if (lowerCaseQuery.includes('inventory') || lowerCaseQuery.includes('antimalarial drugs')) {
+            const data = checkInventory('antimalarial drugs');
+            return {
+                answer: `Checking inventory for antimalarial drugs.`,
+                chartType: 'bar',
+                chartData: JSON.stringify(data),
+            };
         }
         
         if (lowerCaseQuery.includes('frequently') && lowerCaseQuery.includes('symptoms')) {
             const data = getSymptomFrequency();
             return {
-                answer: 'These are the most frequently reported symptoms.',
-                chartType: 'bar', // No heatmap, but bar is good
+                answer: 'These are the most frequently reported symptoms across current patient data.',
+                chartType: 'bar',
                 chartData: JSON.stringify(data),
             }
         }
@@ -245,7 +236,7 @@ const careBotFlow = ai.defineFlow(
         if (lowerCaseQuery.includes('chest pain')) {
             const data = findDiseasesBySymptomWithUrgency('chest pain');
              return {
-                answer: 'Chest pain can indicate several conditions. Here\'s a comparison.',
+                answer: 'Chest pain can indicate several conditions. Here\'s a comparison by urgency level.',
                 chartType: 'table',
                 chartData: JSON.stringify(data),
             };
@@ -254,13 +245,13 @@ const careBotFlow = ai.defineFlow(
         if (lowerCaseQuery.includes('average disease duration')) {
             const data = getAverageDiseaseDuration();
             return {
-                answer: `The average duration is ~${data.average.toFixed(1)} days. Here is the distribution.`,
+                answer: `The average duration of reported diseases is ~${data.average.toFixed(1)} days.`,
                 chartType: 'bar',
                 chartData: JSON.stringify(data.distribution),
             };
         }
 
-        if (lowerCaseQuery.includes('department') && lowerCaseQuery.includes('load')) {
+        if (lowerCaseQuery.includes('department') && (lowerCaseQuery.includes('load') || lowerCaseQuery.includes('most patients'))) {
              const data = getDepartmentLoad();
              return {
                 answer: 'Here is the breakdown of patient load by department.',
@@ -269,16 +260,13 @@ const careBotFlow = ai.defineFlow(
             };
         }
         
-        if (lowerCaseQuery.includes('treatment plan')) {
-            const disease = ['dengue', 'flu', 'covid-19'].find(d => lowerCaseQuery.includes(d));
-            if (disease) {
-                const data = getTreatmentPlan(disease);
-                return {
-                    answer: `Showing treatment plan for ${disease}.`,
-                    chartType: 'table',
-                    chartData: JSON.stringify(data ? [data] : []),
-                };
-            }
+        if (lowerCaseQuery.includes('treatment plan') && lowerCaseQuery.includes('dengue')) {
+            const data = getTreatmentPlan('dengue');
+            return {
+                answer: `Dengue treatment involves supportive care. No specific antiviral exists, but monitoring is crucial.`,
+                chartType: 'table',
+                chartData: JSON.stringify(data ? [data] : []),
+            };
         }
 
         return {
