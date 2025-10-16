@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { PredictionHistoryChart } from '@/components/analytics/prediction-history-chart';
 import { predictionHistory } from '@/lib/data';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { type PredictionHistory } from '@/lib/types';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -25,7 +26,7 @@ function SubmitButton() {
   );
 }
 
-function PredictionResults({ state }: { state: PredictChronicDiseaseState }) {
+function PredictionResults({ state, history }: { state: PredictChronicDiseaseState, history: PredictionHistory[] }) {
   if (state.error) {
     return (
       <Alert variant="destructive">
@@ -43,47 +44,61 @@ function PredictionResults({ state }: { state: PredictChronicDiseaseState }) {
   const { disease, isChronic, reasoning, department, availableDoctors } = state.data;
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <Bot className="h-5 w-5" />
-        </div>
-        <div>
-            <CardTitle>AI Prediction Results</CardTitle>
-            <CardDescription>Based on the information provided.</CardDescription>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
-            <p className="font-semibold text-muted-foreground">Chronic Condition Assessment</p>
-            <Badge variant={isChronic ? 'destructive' : 'secondary'}>
-                {isChronic ? 'Yes, likely chronic' : 'No, likely not chronic'}
-            </Badge>
-        </div>
-        
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead>Predicted Disease</TableHead>
-                    <TableHead>Department</TableHead>
-                    <TableHead>Available Doctor(s)</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                <TableRow>
-                    <TableCell className="font-medium">{disease}</TableCell>
-                    <TableCell>{department}</TableCell>
-                    <TableCell>{availableDoctors}</TableCell>
-                </TableRow>
-            </TableBody>
-        </Table>
+    <div className="space-y-6">
+        <Card>
+        <CardHeader className="flex flex-row items-start gap-4">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <Bot className="h-5 w-5" />
+            </div>
+            <div>
+                <CardTitle>AI Prediction Results</CardTitle>
+                <CardDescription>Based on the information provided.</CardDescription>
+            </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <div className="space-y-2">
+                <p className="font-semibold text-muted-foreground">Chronic Condition Assessment</p>
+                <Badge variant={isChronic ? 'destructive' : 'secondary'}>
+                    {isChronic ? 'Yes, likely chronic' : 'No, likely not chronic'}
+                </Badge>
+            </div>
+            
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Predicted Disease</TableHead>
+                        <TableHead>Department</TableHead>
+                        <TableHead>Available Doctor(s)</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow>
+                        <TableCell className="font-medium">{disease}</TableCell>
+                        <TableCell>{department}</TableCell>
+                        <TableCell>{availableDoctors}</TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>
 
-        <div className="space-y-2">
-            <p className="font-semibold text-muted-foreground">Reasoning</p>
-            <p className="text-sm">{reasoning}</p>
-        </div>
-      </CardContent>
-    </Card>
+            <div className="space-y-2">
+                <p className="font-semibold text-muted-foreground">Reasoning</p>
+                <p className="text-sm">{reasoning}</p>
+            </div>
+        </CardContent>
+        </Card>
+        
+        {history.length > 0 && (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Prediction History Analysis</CardTitle>
+                    <CardDescription>Breakdown of chronic vs. non-chronic predictions.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <PredictionHistoryChart history={history} />
+                </CardContent>
+            </Card>
+        )}
+    </div>
   );
 }
 
@@ -91,16 +106,10 @@ function PredictionResults({ state }: { state: PredictChronicDiseaseState }) {
 export default function ChronicDiseasePredictorPage() {
   const [state, setState] = useState<PredictChronicDiseaseState>({});
   const formRef = useRef<HTMLFormElement>(null);
-  const [historyCount, setHistoryCount] = useState(predictionHistory.length);
 
   const handleAction = async (formData: FormData) => {
     const result = await handleChronicDiseasePrediction({}, formData);
     setState(result);
-    if (!result.error && !result.fieldErrors) {
-        // Form is not reset to show history persistence
-        // formRef.current?.reset();
-        setHistoryCount(predictionHistory.length);
-    }
   }
 
   return (
@@ -156,18 +165,7 @@ export default function ChronicDiseasePredictorPage() {
             </Card>
 
             <div className="lg:col-span-3 space-y-6">
-                <PredictionResults state={state} />
-                {historyCount > 0 && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Prediction History Analysis</CardTitle>
-                            <CardDescription>Breakdown of chronic vs. non-chronic predictions.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <PredictionHistoryChart history={predictionHistory} />
-                        </CardContent>
-                    </Card>
-                )}
+                <PredictionResults state={state} history={predictionHistory} />
             </div>
         </div>
     </div>
