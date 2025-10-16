@@ -5,8 +5,9 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
 import { evaluateSymptoms } from '@/ai/flows/symptom-evaluator-flow';
+import { predictChronicDisease } from '@/ai/flows/disease-chronicness-flow';
 import { faqs, appointments, inventory, physicians, patients } from '@/lib/data';
-import { SymptomEvaluatorOutputSchema, SymptomEvaluatorInputSchema } from '@/lib/schemas';
+import { SymptomEvaluatorOutputSchema, SymptomEvaluatorInputSchema, PredictChronicDiseaseOutputSchema, PredictChronicDiseaseInputSchema } from '@/lib/schemas';
 
 const QuerySchema = z.object({
   query: z.string().min(1, 'Query cannot be empty.'),
@@ -124,8 +125,8 @@ export async function scheduleAppointment(
   const newAppointment = {
     id: `appt-${Date.now()}`,
     patientId: patientId,
-    physicianId,
     patientName,
+    physicianId,
     dateTime: date.toISOString(),
     status: 'Scheduled' as const,
   };
@@ -235,6 +236,7 @@ export async function addInventoryItem(
         itemName,
         currentStock,
         reorderThreshold,
+        dailyConsumption: 0,
     };
 
     inventory.push(newItem);
@@ -330,6 +332,35 @@ export async function handleSymptomEvaluation(
     return { data: result };
   } catch (e: any) {
     console.error('[handleSymptomEvaluation Error]', e);
+    return { error: e.message || 'An unknown error occurred during AI evaluation.' };
+  }
+}
+
+export type PredictChronicDiseaseState = {
+  data?: z.infer<typeof PredictChronicDiseaseOutputSchema>;
+  error?: string;
+  fieldErrors?: any;
+};
+
+export async function handleChronicDiseasePrediction(
+  prevState: PredictChronicDiseaseState,
+  formData: FormData
+): Promise<PredictChronicDiseaseState> {
+    const rawData = Object.fromEntries(formData.entries());
+    const validatedFields = PredictChronicDiseaseInputSchema.safeParse(rawData);
+
+  if (!validatedFields.success) {
+    return {
+      error: 'Invalid form data. Please check your inputs.',
+      fieldErrors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    const result = await predictChronicDisease(validatedFields.data);
+    return { data: result };
+  } catch (e: any) {
+    console.error('[handleChronicDiseasePrediction Error]', e);
     return { error: e.message || 'An unknown error occurred during AI evaluation.' };
   }
 }

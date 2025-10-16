@@ -16,3 +16,18 @@ export const SymptomEvaluatorOutputSchema = z.object({
   recommendedDepartment: z.string().describe('The recommended medical department for the patient to visit.'),
 });
 export type SymptomEvaluatorOutput = z.infer<typeof SymptomEvaluatorOutputSchema>;
+
+export const PredictChronicDiseaseInputSchema = z.object({
+  symptom1: z.string().min(1, "Symptom 1 is required.").describe('The first symptom.'),
+  symptom2: z.string().min(1, "Symptom 2 is required.").describe('The second symptom.'),
+  symptom3: z.string().min(1, "Symptom 3 is required.").describe('The third symptom.'),
+  duration: z.coerce.number().min(1, "Duration is required and must be a positive number.").describe('The duration of the symptoms in days.'),
+});
+export type PredictChronicDiseaseInput = z.infer<typeof PredictChronicDiseaseInputSchema>;
+
+export const PredictChronicDiseaseOutputSchema = z.object({
+  disease: z.string().describe('The predicted disease name.'),
+  isChronic: z.boolean().describe('Whether the disease is predicted to be chronic.'),
+  reasoning: z.string().describe('A brief explanation for the prediction.'),
+});
+export type PredictChronicDiseaseOutput = z.infer<typeof PredictChronicDiseaseOutputSchema>;

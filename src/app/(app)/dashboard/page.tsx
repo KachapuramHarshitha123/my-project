@@ -9,6 +9,7 @@ import {
   LineChart,
   ClipboardList,
   HeartPulse,
+  Activity,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +49,12 @@ const features = [
         description: "Let an AI evaluate patient symptoms.",
         href: "/symptom-evaluator",
         icon: HeartPulse,
+    },
+    {
+        title: "Chronic Disease Predictor",
+        description: "Predict chronicness based on symptoms.",
+        href: "/chronic-disease-predictor",
+        icon: Activity,
     }
 ];
 

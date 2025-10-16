@@ -10,6 +10,7 @@ import {
   Archive,
   LineChart,
   HelpCircle,
+  Activity,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ const links = [
   { href: "/inventory", label: "Inventory", icon: Archive },
   { href: "/analytics", label: "Analytics", icon: LineChart },
   { href: "/faq", label: "FAQ", icon: HelpCircle },
+  { href: "/chronic-disease-predictor", label: "Chronic Predictor", icon: Activity },
 ];
 
 export function MainNav() {
