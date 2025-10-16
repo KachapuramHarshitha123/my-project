@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -22,7 +23,7 @@ const prompt = ai.definePrompt({
   name: 'symptomEvaluatorPrompt',
   input: { schema: SymptomEvaluatorInputSchema },
   output: { schema: SymptomEvaluatorOutputSchema },
-  model: 'gemini-pro',
+  model: 'googleai/gemini-1.5-flash-latest',
   prompt: `You are an expert medical triage AI. Analyze the patient's information and symptoms to provide a potential diagnosis, assess the severity, and recommend a medical department.
 
   Patient Information:
