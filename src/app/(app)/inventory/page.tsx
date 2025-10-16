@@ -13,6 +13,8 @@ import { useActionState, useEffect, useState } from "react";
 import { addInventoryItem, updateInventoryItem, type AddInventoryItemState, type UpdateInventoryItemState } from "@/lib/actions";
 import type { InventoryItem } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
 
 const CHART_COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
 
@@ -42,6 +44,32 @@ export default function InventoryPage() {
             toast({ title: "Error", description: updateState.message, variant: "destructive" });
         }
     }, [updateState, toast]);
+
+    const lowStockItems = inventory.filter(item => item.currentStock < item.reorderThreshold);
+
+    const handleLowStockDownload = () => {
+        const headers = ["Item Name", "Current Stock", "Reorder Threshold"];
+        const csvRows = [headers.join(',')];
+
+        lowStockItems.forEach((item) => {
+            const row = [
+                `"${item.itemName}"`,
+                item.currentStock,
+                item.reorderThreshold,
+            ];
+            csvRows.push(row.join(','));
+        });
+
+        const csvString = csvRows.join('\n');
+        const blob = new Blob([csvString], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'low_stock_report.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    };
 
 
   const chartData = inventory.map(item => ({
@@ -88,50 +116,88 @@ export default function InventoryPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-5">
-            <Card className="lg:col-span-3">
-                <CardHeader>
-                    <CardTitle>Inventory Status</CardTitle>
-                    <CardDescription>Current stock of vaccines and supplies.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Table>
-                        <TableHeader>
+            <div className="lg:col-span-3 flex flex-col gap-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Inventory Status</CardTitle>
+                        <CardDescription>Current stock of vaccines and supplies.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Item Name</TableHead>
+                                    <TableHead className="text-center">Current Stock</TableHead>
+                                    <TableHead className="text-center hidden sm:table-cell">Consumption/Day</TableHead>
+                                    <TableHead className="text-center">Status</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {inventory.map(item => {
+                                    const statusBadge = getStatus(item);
+                                    const isLowStock = item.currentStock < item.reorderThreshold;
+
+                                    return (
+                                        <TableRow key={item.id} className={cn(isLowStock && !item.nextShipment && "bg-destructive/10")}>
+                                            <TableCell className="font-medium">{item.itemName}</TableCell>
+                                            <TableCell className="text-center">{item.currentStock}</TableCell>
+                                            <TableCell className="text-center hidden sm:table-cell">{item.dailyConsumption}</TableCell>
+                                            <TableCell className="text-center">
+                                                {statusBadge}
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <UpdateInventoryItemForm 
+                                                    item={item} 
+                                                    formAction={updateFormAction}
+                                                    state={updateState}
+                                                    isPending={isUpdatePending}
+                                                />
+                                            </TableCell>
+                                        </TableRow>
+                                    )
+                                })}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <div>
+                            <CardTitle>Low Stock Items</CardTitle>
+                            <CardDescription>Items that have fallen below their reorder threshold.</CardDescription>
+                        </div>
+                        <Button onClick={handleLowStockDownload} variant="outline" size="sm">
+                            <Download className="mr-2 h-4 w-4" />
+                            Download Report
+                        </Button>
+                    </CardHeader>
+                    <CardContent>
+                        {lowStockItems.length > 0 ? (
+                        <Table>
+                            <TableHeader>
                             <TableRow>
                                 <TableHead>Item Name</TableHead>
                                 <TableHead className="text-center">Current Stock</TableHead>
-                                <TableHead className="text-center hidden sm:table-cell">Consumption/Day</TableHead>
-                                <TableHead className="text-center">Status</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead className="text-center">Reorder Threshold</TableHead>
                             </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {inventory.map(item => {
-                                const statusBadge = getStatus(item);
-                                const isLowStock = item.currentStock < item.reorderThreshold;
-
-                                return (
-                                    <TableRow key={item.id} className={cn(isLowStock && !item.nextShipment && "bg-destructive/10")}>
-                                        <TableCell className="font-medium">{item.itemName}</TableCell>
-                                        <TableCell className="text-center">{item.currentStock}</TableCell>
-                                        <TableCell className="text-center hidden sm:table-cell">{item.dailyConsumption}</TableCell>
-                                        <TableCell className="text-center">
-                                            {statusBadge}
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            <UpdateInventoryItemForm 
-                                                item={item} 
-                                                formAction={updateFormAction}
-                                                state={updateState}
-                                                isPending={isUpdatePending}
-                                            />
-                                        </TableCell>
-                                    </TableRow>
-                                )
-                            })}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
+                            </TableHeader>
+                            <TableBody>
+                            {lowStockItems.map(item => (
+                                <TableRow key={item.id} className="bg-destructive/10">
+                                <TableCell className="font-medium">{item.itemName}</TableCell>
+                                <TableCell className="text-center">{item.currentStock}</TableCell>
+                                <TableCell className="text-center">{item.reorderThreshold}</TableCell>
+                                </TableRow>
+                            ))}
+                            </TableBody>
+                        </Table>
+                        ) : (
+                        <p className="text-muted-foreground text-center py-4">No items are currently low on stock.</p>
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
 
              <Card className="lg:col-span-2">
                 <CardHeader>
