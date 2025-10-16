@@ -44,7 +44,7 @@ function ResultDisplay({ state }: { state: CareBotState }) {
                 </CardTitle>
             </CardHeader>
             <CardContent>
-                <p>Hi! I'm your AI-powered clinical assistant. Ask me anything about your data, like "Which diseases have high urgency?"</p>
+                <p>Hi! I'm your Agentic AI-powered clinical assistant. Ask me anything about your data, like "Which diseases have high urgency?"</p>
             </CardContent>
         </Card>
     );
