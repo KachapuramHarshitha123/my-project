@@ -47,7 +47,7 @@ const prompt = ai.definePrompt({
   If an answer was found in the FAQ knowledge base, use that to answer the question.
   If no answer was found, try to answer the question, but if you can't find a good answer or if the query seems urgent or serious, set escalate to true.
   Otherwise, set escalate to false and provide a helpful response.`,
-  model: 'gemini-1.5-flash-latest',
+  model: 'gemini-1.5-pro',
 });
 
 const intelligentQueryTriageFlow = ai.defineFlow(

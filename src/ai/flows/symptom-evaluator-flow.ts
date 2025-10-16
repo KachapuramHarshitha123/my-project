@@ -41,7 +41,7 @@ const symptomEvaluatorFlow = ai.defineFlow(
         input: { schema: z.string() },
         output: { schema: SymptomExtractorSchema },
         prompt: `Extract the three most distinct and medically relevant symptoms from the following text: '{{input}}'`,
-        model: 'gemini-1.5-flash-latest',
+        model: 'gemini-1.5-pro',
     });
 
     const { output: extractedSymptoms } = await symptomExtractorPrompt(input.symptoms);
@@ -72,7 +72,7 @@ const symptomEvaluatorFlow = ai.defineFlow(
         1.  **diagnosis**: Use the exact diagnosis provided: '{{diagnosis}}'.
         2.  **severity**: Determine if the severity is Mild, Moderate, or Severe.
         3.  **recommendedDepartment**: Suggest the most appropriate medical department (e.g., General Practice, Cardiology, Emergency).`,
-        model: 'gemini-1.5-flash-latest',
+        model: 'gemini-1.5-pro',
     });
 
     const { output } = await evaluationPrompt({ patientInfo: input, diagnosis: disease });
