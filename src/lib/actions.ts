@@ -100,10 +100,9 @@ export async function scheduleAppointment(
   console.log(`---
 Sending Email...
 To: 23eg105e25@anurag.edu.in
-Subject: New Appointment Scheduled
+Subject: Get Ready
 
-Dear Dr. ${physician.name},
-You have an appointment scheduled to treat the patient ${patientName} on ${date.toLocaleDateString()}. Please ensure availability for the consultation.
+Get Ready
 ---`);
 
   // Simulate sending a WhatsApp message
