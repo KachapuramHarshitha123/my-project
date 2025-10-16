@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { useFormStatus } from 'react-dom';
 import { handleChronicDiseasePrediction, type PredictChronicDiseaseState } from '@/lib/actions';
 import { Label } from '@/components/ui/label';
@@ -106,10 +107,14 @@ function PredictionResults({ state, history }: { state: PredictChronicDiseaseSta
 export default function ChronicDiseasePredictorPage() {
   const [state, setState] = useState<PredictChronicDiseaseState>({});
   const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
 
   const handleAction = async (formData: FormData) => {
     const result = await handleChronicDiseasePrediction({}, formData);
     setState(result);
+    if (result.data) {
+        router.refresh();
+    }
   }
 
   return (
