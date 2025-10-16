@@ -57,25 +57,25 @@ const trainingData = `
 | Strep throat    | Sore throat    | Fever               | Headache             | 3               | No      |
 `;
 
-const prompt = ai.definePrompt({
-  name: 'diseaseChronicnessPrompt',
-  input: { schema: PredictChronicDiseaseInputSchema },
-  output: { schema: PredictChronicDiseaseOutputSchema },
-  prompt: `You are a medical expert AI. Your task is to predict if a disease is chronic based on symptoms and duration.
-  You have been trained on the following data:
-  ${trainingData}
+interface DiseaseData {
+    disease: string;
+    symptoms: string[];
+    isChronic: boolean;
+}
 
-  A condition is generally considered chronic if it is long-lasting (typically more than 3 months, but can be shorter for recurring issues) or requires ongoing medical attention. Use the 'Duration (days)' and the nature of the symptoms to make your prediction. For example, a duration of 10 or more days often suggests a chronic condition.
-
-  Now, analyze the following input and predict the disease and whether it is chronic. Provide a brief reasoning for your prediction.
-
-  Symptoms:
-  - {{symptom1}}
-  - {{symptom2}}
-  - {{symptom3}}
-  Duration: {{duration}} days.
-  `,
-});
+// Parse the markdown table into a usable data structure.
+const diseaseDatabase: DiseaseData[] = trainingData
+    .trim()
+    .split('\n')
+    .slice(2) // Skip header and separator
+    .map(line => {
+        const parts = line.split('|').map(s => s.trim());
+        return {
+            disease: parts[1],
+            symptoms: [parts[2].toLowerCase(), parts[3].toLowerCase(), parts[4].toLowerCase()],
+            isChronic: parts[6].toLowerCase() === 'yes',
+        };
+    });
 
 const diseaseChronicnessFlow = ai.defineFlow(
   {
@@ -84,7 +84,43 @@ const diseaseChronicnessFlow = ai.defineFlow(
     outputSchema: PredictChronicDiseaseOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    return output!;
+    const inputSymptoms = [
+        input.symptom1.toLowerCase(),
+        input.symptom2.toLowerCase(),
+        input.symptom3.toLowerCase()
+    ].sort();
+
+    // Find a disease that has the same symptoms
+    const match = diseaseDatabase.find(data => {
+        const dbSymptoms = data.symptoms.sort();
+        return JSON.stringify(dbSymptoms) === JSON.stringify(inputSymptoms);
+    });
+
+    if (match) {
+        let isChronic = match.isChronic;
+        let reasoning = `The symptoms match '${match.disease}', which is known to be a ${isChronic ? 'chronic' : 'non-chronic'} condition.`;
+        
+        // Add duration-based reasoning override if applicable
+        if (!isChronic && input.duration >= 10) {
+            isChronic = true;
+            reasoning = `While the symptoms match '${match.disease}' (typically non-chronic), the long duration of ${input.duration} days suggests it may be developing into a chronic issue.`;
+        } else if (isChronic && input.duration < 3) {
+            reasoning = `The symptoms match '${match.disease}', which is a chronic condition. The current duration is short, but this condition is typically long-lasting.`
+        }
+
+        return {
+            disease: match.disease,
+            isChronic: isChronic,
+            reasoning: reasoning,
+        };
+    }
+
+    // Fallback if no exact symptom match is found
+    const isChronicByDuration = input.duration >= 10;
+    return {
+        disease: 'Unknown',
+        isChronic: isChronicByDuration,
+        reasoning: `The symptoms did not match any known disease in our data. Based on the duration of ${input.duration} days, it has been classified as ${isChronicByDuration ? 'potentially chronic' : 'likely non-chronic'}.`,
+    };
   }
 );
