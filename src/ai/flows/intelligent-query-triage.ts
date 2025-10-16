@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -31,7 +32,7 @@ const prompt = ai.definePrompt({
   name: 'intelligentQueryTriagePrompt',
   input: {schema: IntelligentQueryTriageInputSchema},
   output: {schema: IntelligentQueryTriageOutputSchema},
-  model: 'gemini-pro',
+  model: 'gemini-1.5-flash-latest',
   prompt: `You are a helpful AI assistant that answers health-related questions.
 
   The user has asked the following question:
