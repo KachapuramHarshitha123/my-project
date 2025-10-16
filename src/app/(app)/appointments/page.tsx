@@ -1,45 +1,14 @@
 
 import { Suspense } from "react";
-import dynamic from "next/dynamic";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { appointments as allAppointments, physicians as allPhysicians } from "@/lib/data";
 import { format } from 'date-fns';
-import { Skeleton } from "@/components/ui/skeleton";
+import { AppointmentLoader } from "@/components/appointments/appointment-loader";
+
 
 export const dynamic = 'force-dynamic';
-
-const AppointmentForm = dynamic(
-    () => import("@/components/appointments/appointment-form").then(mod => mod.AppointmentForm),
-    { 
-        ssr: false,
-        loading: () => (
-            <Card>
-                <CardHeader>
-                    <Skeleton className="h-6 w-1/2" />
-                    <Skeleton className="h-4 w-3/4" />
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Skeleton className="h-4 w-1/4" />
-                        <Skeleton className="h-10 w-full" />
-                    </div>
-                    <div className="space-y-2">
-                        <Skeleton className="h-4 w-1/4" />
-                        <Skeleton className="h-10 w-full" />
-                    </div>
-                    <div className="space-y-2">
-                        <Skeleton className="h-4 w-1/4" />
-                        <Skeleton className="h-10 w-full" />
-                    </div>
-                    <Skeleton className="h-10 w-full" />
-                </CardContent>
-            </Card>
-        )
-    }
-);
-
 
 export default function AppointmentsPage() {
     const sortedAppointments = [...allAppointments].sort((a,b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
@@ -57,7 +26,7 @@ export default function AppointmentsPage() {
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-1">
             <Suspense>
-                <AppointmentForm physicians={allPhysicians}/>
+                <AppointmentLoader physicians={allPhysicians}/>
             </Suspense>
         </div>
         <div className="lg:col-span-2">
