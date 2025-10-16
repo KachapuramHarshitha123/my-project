@@ -62,7 +62,7 @@ export function AppointmentForm({ physicians }: AppointmentFormProps) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="physicianId">Physician</Label>
-            <Select name="physicianId" required>
+            <Select name="physicianId" required suppressHydrationWarning>
               <SelectTrigger id="physicianId">
                 <SelectValue placeholder="Select a physician" />
               </SelectTrigger>
