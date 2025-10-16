@@ -1,15 +1,15 @@
 
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useState, useRef, useEffect, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { askCareBot, type CareBotState } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, AlertTriangle, Bot, Mic, Send } from 'lucide-react';
-import { BarChart, PieChart, Bar, Pie, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
+import { BarChart as BarChartIcon, PieChart as PieChartIcon, BarChart, PieChart, Bar, Pie, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, Cell, CartesianGrid } from 'recharts';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const CHART_COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
@@ -44,7 +44,15 @@ function ResultDisplay({ state }: { state: CareBotState }) {
   const renderChart = () => {
     if (!chartType || !chartData) return null;
 
-    const parsedData = JSON.parse(chartData);
+    let parsedData;
+    try {
+        parsedData = JSON.parse(chartData);
+        if (!Array.isArray(parsedData) || parsedData.length === 0) return null;
+    } catch (e) {
+        console.error("Failed to parse chart data:", e);
+        return null;
+    }
+
 
     switch (chartType) {
       case 'bar':
@@ -113,7 +121,7 @@ function ResultDisplay({ state }: { state: CareBotState }) {
 }
 
 export default function CareBotPage() {
-  const [state, formAction] = useFormState(askCareBot, {});
+  const [state, formAction] = useActionState(askCareBot, {});
   const [query, setQuery] = useState('');
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
