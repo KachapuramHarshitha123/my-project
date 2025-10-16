@@ -45,34 +45,7 @@ export default function InventoryPage() {
         }
     }, [updateState, toast]);
 
-    const lowStockItems = inventory.filter(item => item.currentStock < item.reorderThreshold);
-
-    const handleLowStockDownload = () => {
-        const headers = ["Item Name", "Current Stock", "Reorder Threshold"];
-        const csvRows = [headers.join(',')];
-
-        lowStockItems.forEach((item) => {
-            const row = [
-                `"${item.itemName}"`,
-                item.currentStock,
-                item.reorderThreshold,
-            ];
-            csvRows.push(row.join(','));
-        });
-
-        const csvString = csvRows.join('\n');
-        const blob = new Blob([csvString], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'low_stock_report.csv';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-    };
-
-
-  const chartData = inventory.map(item => ({
+    const chartData = inventory.map(item => ({
       name: item.itemName,
       value: item.currentStock
   }));
@@ -159,42 +132,6 @@ export default function InventoryPage() {
                                 })}
                             </TableBody>
                         </Table>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <div>
-                            <CardTitle>Low Stock Items</CardTitle>
-                            <CardDescription>Items that have fallen below their reorder threshold.</CardDescription>
-                        </div>
-                        <Button onClick={handleLowStockDownload} variant="outline" size="sm">
-                            <Download className="mr-2 h-4 w-4" />
-                            Download Report
-                        </Button>
-                    </CardHeader>
-                    <CardContent>
-                        {lowStockItems.length > 0 ? (
-                        <Table>
-                            <TableHeader>
-                            <TableRow>
-                                <TableHead>Item Name</TableHead>
-                                <TableHead className="text-center">Current Stock</TableHead>
-                                <TableHead className="text-center">Reorder Threshold</TableHead>
-                            </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                            {lowStockItems.map(item => (
-                                <TableRow key={item.id} className="bg-destructive/10">
-                                <TableCell className="font-medium">{item.itemName}</TableCell>
-                                <TableCell className="text-center">{item.currentStock}</TableCell>
-                                <TableCell className="text-center">{item.reorderThreshold}</TableCell>
-                                </TableRow>
-                            ))}
-                            </TableBody>
-                        </Table>
-                        ) : (
-                        <p className="text-muted-foreground text-center py-4">No items are currently low on stock.</p>
-                        )}
                     </CardContent>
                 </Card>
             </div>

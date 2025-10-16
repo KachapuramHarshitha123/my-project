@@ -8,10 +8,11 @@ import { PatientChart } from "@/components/analytics/patient-chart";
 import { Button } from "@/components/ui/button";
 import type { Patient } from "@/lib/types";
 import { TodaysAppointments } from "@/components/analytics/todays-appointments";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default function AnalyticsPage() {
     const totalPatients = allPatients.length;
-    const lowStockItems = allInventory.filter(i => i.currentStock < i.reorderThreshold).length;
+    const lowStockItems = allInventory.filter(i => i.currentStock < i.reorderThreshold);
     
     const today = new Date();
     today.setHours(0,0,0,0);
@@ -21,7 +22,7 @@ export default function AnalyticsPage() {
         return apptDate.toDateString() === today.toDateString() && a.status === 'Scheduled';
     });
 
-    const handleDownload = () => {
+    const handlePatientReportDownload = () => {
         const headers = ["ID", "Name", "Date of Birth", "Contact", "Active Conditions", "Total Visits"];
         const csvRows = [headers.join(',')];
 
@@ -43,6 +44,30 @@ export default function AnalyticsPage() {
         const a = document.createElement('a');
         a.href = url;
         a.download = 'patient_report.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    };
+
+    const handleLowStockDownload = () => {
+        const headers = ["Item Name", "Current Stock", "Reorder Threshold"];
+        const csvRows = [headers.join(',')];
+
+        lowStockItems.forEach((item) => {
+            const row = [
+                `"${item.itemName}"`,
+                item.currentStock,
+                item.reorderThreshold,
+            ];
+            csvRows.push(row.join(','));
+        });
+
+        const csvString = csvRows.join('\n');
+        const blob = new Blob([csvString], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'low_stock_report.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -86,7 +111,7 @@ export default function AnalyticsPage() {
             <AlertTriangle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{lowStockItems}</div>
+            <div className="text-2xl font-bold">{lowStockItems.length}</div>
             <p className="text-xs text-muted-foreground">Items needing reorder</p>
           </CardContent>
         </Card>
@@ -100,7 +125,7 @@ export default function AnalyticsPage() {
                 <CardTitle>Patient Visit Analysis</CardTitle>
                 <CardDescription>A summary of patient visit history.</CardDescription>
             </div>
-            <Button onClick={handleDownload}>
+            <Button onClick={handlePatientReportDownload}>
                 <Download className="mr-2 h-4 w-4" />
                 Download Report
             </Button>
@@ -126,6 +151,43 @@ export default function AnalyticsPage() {
                     </li>
                 </ul>
             </div>
+        </CardContent>
+    </Card>
+
+    <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+                <CardTitle>Low Stock Items</CardTitle>
+                <CardDescription>Items that have fallen below their reorder threshold.</CardDescription>
+            </div>
+            <Button onClick={handleLowStockDownload} variant="outline" size="sm">
+                <Download className="mr-2 h-4 w-4" />
+                Download Report
+            </Button>
+        </CardHeader>
+        <CardContent>
+            {lowStockItems.length > 0 ? (
+            <Table>
+                <TableHeader>
+                <TableRow>
+                    <TableHead>Item Name</TableHead>
+                    <TableHead className="text-center">Current Stock</TableHead>
+                    <TableHead className="text-center">Reorder Threshold</TableHead>
+                </TableRow>
+                </TableHeader>
+                <TableBody>
+                {lowStockItems.map(item => (
+                    <TableRow key={item.id} className="bg-destructive/10">
+                    <TableCell className="font-medium">{item.itemName}</TableCell>
+                    <TableCell className="text-center">{item.currentStock}</TableCell>
+                    <TableCell className="text-center">{item.reorderThreshold}</TableCell>
+                    </TableRow>
+                ))}
+                </TableBody>
+            </Table>
+            ) : (
+            <p className="text-muted-foreground text-center py-4">No items are currently low on stock.</p>
+            )}
         </CardContent>
     </Card>
     </div>
