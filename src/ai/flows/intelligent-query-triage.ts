@@ -128,25 +128,6 @@ const findDiseaseInfo = ai.defineTool(
     }
 );
 
-
-const prompt = ai.definePrompt({
-  name: 'intelligentQueryTriagePrompt',
-  input: {schema: IntelligentQueryTriageInputSchema},
-  output: {schema: IntelligentQueryTriageOutputSchema},
-  tools: [findDiseaseInfo],
-  prompt: `You are a helpful AI assistant that answers health-related questions based on a knowledge base.
-
-  The user has asked the following question:
-  "{{query}}"
-
-  Use the findDiseaseInfo tool to look up information about diseases or symptoms from the user's query.
-  If the tool finds relevant information, format it into a clear and helpful answer for the user. Include details like symptoms, urgency, and suggested treatment.
-  
-  If you can't find a good answer or if the query seems urgent or serious, set escalate to true.
-  Otherwise, set escalate to false and provide a helpful response. If the tool returns no information, state that you could not find any details and recommend speaking to a professional.`,
-  model: 'gemini-1.5-pro',
-});
-
 const intelligentQueryTriageFlow = ai.defineFlow(
   {
     name: 'intelligentQueryTriageFlow',
@@ -154,7 +135,32 @@ const intelligentQueryTriageFlow = ai.defineFlow(
     outputSchema: IntelligentQueryTriageOutputSchema,
   },
   async (input) => {
-    const {output} = await prompt(input);
-    return output!;
+    const result = await findDiseaseInfo({ diseaseOrSymptom: input.query });
+
+    if (result.found && result.info) {
+      const { disease, symptoms, isChronic, department, urgency, medication } = result.info;
+      const answer = `Based on your query, here is the information for '${disease}':
+- **Symptoms**: ${symptoms}
+- **Condition Type**: ${isChronic === 'Yes' ? 'Chronic' : 'Non-Chronic'}
+- **Urgency**: ${urgency}
+- **Recommended Department**: ${department}
+- **Suggested Medication**: ${medication}
+      
+If you are experiencing severe symptoms, please seek medical attention immediately.`;
+      
+      const isUrgent = urgency.toLowerCase() === 'high' || urgency.toLowerCase() === 'critical';
+
+      return {
+        answer,
+        escalate: isUrgent,
+      };
+    }
+
+    return {
+      answer: "I could not find any details for your query in the knowledge base. I recommend speaking to a professional for more information.",
+      escalate: true,
+    };
   }
 );
+
+    
