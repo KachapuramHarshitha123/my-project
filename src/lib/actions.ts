@@ -8,6 +8,7 @@ import { appointments, physicians, patients, inventory as initialInventory } fro
 import { SymptomEvaluationOutputSchema, SymptomEvaluationInputSchema, type CareBotOutput } from '@/lib/schemas';
 import { handleCareBotQuery } from '@/ai/flows/carebot-flow';
 import type { InventoryItem } from './types';
+import { format } from 'date-fns';
 
 // In a real app, you would use a database. For this demo, we'll use an in-memory array.
 const inventory: InventoryItem[] = [...initialInventory];
@@ -100,9 +101,10 @@ export async function scheduleAppointment(
   console.log(`---
 Sending Email...
 To: 23eg105e25@anurag.edu.in
-Subject: Get Ready
+Subject: Appointment Scheduled
 
-Get Ready
+Dear Dr. ${physician.name},
+You have an appointment to treat patient ${patientName} on ${format(date, "PPP")} at ${format(date, "p")}.
 ---`);
 
   // Simulate sending a WhatsApp message
@@ -111,7 +113,7 @@ Sending WhatsApp Message...
 To: 9133492725
 
 Dear Dr. ${physician.name},
-You have an appointment scheduled to treat the patient ${patientName}.
+You have an appointment to treat patient ${patientName} on ${format(date, "PPP")} at ${format(date, "p")}.
 ---`);
 
 
