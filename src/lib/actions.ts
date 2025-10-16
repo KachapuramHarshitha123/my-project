@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
 import { evaluateSymptoms } from '@/ai/flows/disease-chronicness-flow';
-import { faqs, appointments, inventory, physicians, patients, predictionHistory } from '@/lib/data';
+import { appointments, inventory, physicians, patients } from '@/lib/data';
 import { SymptomEvaluationOutputSchema, SymptomEvaluationInputSchema } from '@/lib/schemas';
 
 const QuerySchema = z.object({
@@ -35,15 +35,8 @@ export async function handleQueryTriage(
   const { query } = validatedFields.data;
 
   try {
-    const faqMatch = faqs.find(
-      (faq) =>
-        faq.question.toLowerCase().includes(query.toLowerCase()) ||
-        query.toLowerCase().includes(faq.question.toLowerCase())
-    );
-
     const result = await intelligentQueryTriage({
       query,
-      faqAnswer: faqMatch?.answer,
     });
 
     return { data: result, query };
@@ -336,17 +329,6 @@ export async function handleSymptomEvaluation(
   try {
     const result = await evaluateSymptoms(validatedFields.data);
     
-    // Save to history
-    predictionHistory.push({
-      id: `hist-${Date.now()}`,
-      patientName: validatedFields.data.patientName,
-      age: validatedFields.data.age,
-      symptoms: [validatedFields.data.symptom1, validatedFields.data.symptom2, validatedFields.data.symptom3].join(', '),
-      predictedDisease: result.disease,
-      isChronic: result.isChronic,
-      predictionDate: new Date().toISOString(),
-    });
-
     revalidatePath('/symptom-evaluator');
     return { data: result };
   } catch (e: any) {
