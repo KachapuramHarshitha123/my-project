@@ -127,30 +127,30 @@ export default function SymptomEvaluatorPage() {
                         <div className="grid grid-cols-2 gap-4">
                              <div className="space-y-2">
                                 <Label htmlFor="name">Patient Name</Label>
-                                <Input id="name" name="name" placeholder="e.g. John Doe" required />
+                                <Input id="name" name="name" placeholder="e.g. John Doe" required suppressHydrationWarning />
                             </div>
                              <div className="space-y-2">
                                 <Label htmlFor="age">Age</Label>
-                                <Input id="age" name="age" type="number" placeholder="e.g. 35" required />
+                                <Input id="age" name="age" type="number" placeholder="e.g. 35" required suppressHydrationWarning />
                             </div>
                              <div className="space-y-2">
                                 <Label htmlFor="weight">Weight (kg)</Label>
-                                <Input id="weight" name="weight" type="number" placeholder="e.g. 70" required />
+                                <Input id="weight" name="weight" type="number" placeholder="e.g. 70" required suppressHydrationWarning />
                             </div>
                              <div className="space-y-2">
                                 <Label htmlFor="height">Height (cm)</Label>
-                                <Input id="height" name="height" type="number" placeholder="e.g. 175" required />
+                                <Input id="height" name="height" type="number" placeholder="e.g. 175" required suppressHydrationWarning />
                             </div>
                         </div>
 
                         <div className="space-y-2">
                             <Label htmlFor="symptoms">Symptoms</Label>
-                            <Textarea id="symptoms" name="symptoms" placeholder="e.g. Fever, cough, and shortness of breath" required />
+                            <Textarea id="symptoms" name="symptoms" placeholder="e.g. Fever, cough, and shortness of breath" required suppressHydrationWarning />
                         </div>
 
                          <div className="space-y-2">
                             <Label htmlFor="symptomDuration">Symptom Duration</Label>
-                            <Input id="symptomDuration" name="symptomDuration" placeholder="e.g. 3 days" required />
+                            <Input id="symptomDuration" name="symptomDuration" placeholder="e.g. 3 days" required suppressHydrationWarning />
                         </div>
 
                         <SubmitButton />
