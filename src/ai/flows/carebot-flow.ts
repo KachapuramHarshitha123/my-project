@@ -61,226 +61,113 @@ const diseaseDatabase: DiseaseInfo[] = knowledgeBaseData
         };
     });
 
-const findDiseasesByUrgency = ai.defineTool(
-    {
-        name: 'findDiseasesByUrgency',
-        description: 'Finds diseases based on their urgency level (Low, Medium, High, Critical).',
-        inputSchema: z.object({ urgency: z.string() }),
-        outputSchema: z.array(z.string()),
-    },
-    async ({ urgency }) => {
-        return diseaseDatabase
-            .filter(d => d.urgency.toLowerCase() === urgency.toLowerCase())
-            .map(d => d.disease);
-    }
-);
+const findDiseasesByUrgency = (urgency: string) => {
+    return diseaseDatabase
+        .filter(d => d.urgency.toLowerCase() === urgency.toLowerCase())
+        .map(d => ({ name: d.disease, value: 1 }));
+};
 
-const findChronicDiseases = ai.defineTool(
-    {
-        name: 'findChronicDiseases',
-        description: 'Finds all diseases that are marked as chronic.',
-        inputSchema: z.object({}),
-        outputSchema: z.array(z.object({
-            disease: z.string(),
-            department: z.string(),
-            doctor: z.string(),
-            medication: z.string(),
-        })),
-    },
-    async () => {
-        return diseaseDatabase
-            .filter(d => d.chronic.toLowerCase() === 'yes')
-            .map(d => ({
-                disease: d.disease,
-                department: d.department,
-                doctor: d.doctors,
-                medication: d.medication,
-            }));
-    }
-);
-
-const findDoctorsBySymptoms = ai.defineTool(
-    {
-        name: 'findDoctorsBySymptoms',
-        description: 'Finds available doctors and departments for a given set of symptoms.',
-        inputSchema: z.object({ symptoms: z.array(z.string()) }),
-        outputSchema: z.array(z.object({
-            condition: z.string(),
-            department: z.string(),
-            doctor: z.string(),
-            urgency: z.string(),
-        })),
-    },
-    async ({ symptoms }) => {
-        const lowerCaseSymptoms = symptoms.map(s => s.toLowerCase());
-        return diseaseDatabase
-            .filter(d => lowerCaseSymptoms.some(s => d.symptoms.toLowerCase().includes(s)))
-            .map(d => ({
-                condition: d.disease,
-                department: d.department,
-                doctor: d.doctors,
-                urgency: d.urgency,
-            }));
-    }
-);
-
-const findDiseasesByDoctor = ai.defineTool(
-    {
-        name: 'findDiseasesByDoctor',
-        description: 'Finds all diseases treated by a specific doctor.',
-        inputSchema: z.object({ doctorName: z.string() }),
-        outputSchema: z.array(z.object({
-            disease: z.string(),
-            inventory: z.string(),
-        })),
-    },
-    async ({ doctorName }) => {
-        return diseaseDatabase
-            .filter(d => d.doctors.toLowerCase().includes(doctorName.toLowerCase()))
-            .map(d => ({ disease: d.disease, inventory: d.inventory }));
-    }
-);
-
-const checkInventory = ai.defineTool(
-    {
-        name: 'checkInventory',
-        description: 'Checks the inventory requirements for a specific disease or medication.',
-        inputSchema: z.object({ itemName: z.string() }),
-        outputSchema: z.array(z.object({
-            name: z.string(),
-            value: z.number(),
-        })),
-    },
-    async ({ itemName }) => {
-        // This is a mock response. A real implementation would check a live inventory database.
-        const mockInventoryLevels: { [key: string]: number } = {
-            'antimalarial drugs': 70,
-            'iv fluids': 50,
-            'oxygen cylinders': 20,
-            'paracetamol': 90,
-        };
-
-        const key = Object.keys(mockInventoryLevels).find(k => k.includes(itemName.toLowerCase()));
-
-        return key ? [{ name: key, value: mockInventoryLevels[key] }, { name: 'IV Fluids', value: 50 }, { name: 'Oxygen Cylinders', value: 20 }] : [{ name: itemName, value: 80 }];
-    }
-);
-
-const getSymptomFrequency = ai.defineTool(
-    {
-        name: 'getSymptomFrequency',
-        description: 'Gets the frequency of symptoms across all diseases.',
-        inputSchema: z.object({}),
-        outputSchema: z.array(z.object({ name: z.string(), value: z.number() })),
-    },
-    async () => {
-        const symptomCounts: { [key: string]: number } = {};
-        diseaseDatabase.forEach(d => {
-            d.symptoms.split(', ').forEach(symptom => {
-                symptomCounts[symptom] = (symptomCounts[symptom] || 0) + 1;
-            });
-        });
-        return Object.entries(symptomCounts)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 5)
-            .map(([name, value]) => ({ name, value }));
-    }
-);
-
-const findDiseasesBySymptomWithUrgency = ai.defineTool(
-    {
-        name: 'findDiseasesBySymptomWithUrgency',
-        description: 'Finds diseases matching a symptom and lists their urgency.',
-        inputSchema: z.object({ symptom: z.string() }),
-        outputSchema: z.array(z.object({ Disease: z.string(), Urgency: z.string(), Chronic: z.string(), Doctor: z.string() })),
-    },
-    async ({ symptom }) => {
-        return diseaseDatabase
-            .filter(d => d.symptoms.toLowerCase().includes(symptom.toLowerCase()))
-            .map(d => ({
-                Disease: d.disease,
-                Urgency: d.urgency,
-                Chronic: d.chronic,
-                Doctor: d.doctors,
-            }));
-    }
-);
-
-const getAverageDiseaseDuration = ai.defineTool(
-    {
-        name: 'getAverageDiseaseDuration',
-        description: 'Calculates the average duration of all diseases.',
-        inputSchema: z.object({}),
-        outputSchema: z.object({
-            average: z.number(),
-            distribution: z.array(z.object({ name: z.string(), value: z.number() })),
-        }),
-    },
-    async () => {
-        const durations = diseaseDatabase.map(d => parseInt(d.duration, 10));
-        const average = durations.reduce((acc, d) => acc + d, 0) / durations.length;
-        const distribution = [
-            { name: '1-3 days', value: durations.filter(d => d >= 1 && d <= 3).length },
-            { name: '4-6 days', value: durations.filter(d => d >= 4 && d <= 6).length },
-            { name: '7-10 days', value: durations.filter(d => d >= 7 && d <= 10).length },
-        ];
-        return { average, distribution };
-    }
-);
-
-const getDepartmentLoad = ai.defineTool(
-    {
-        name: 'getDepartmentLoad',
-        description: 'Calculates the patient/disease load per department.',
-        inputSchema: z.object({}),
-        outputSchema: z.array(z.object({ name: z.string(), value: z.number() })),
-    },
-    async () => {
-        const departmentCounts: { [key: string]: number } = {};
-        diseaseDatabase.forEach(d => {
-            departmentCounts[d.department] = (departmentCounts[d.department] || 0) + 1;
-        });
-        return Object.entries(departmentCounts).map(([name, value]) => ({ name, value }));
-    }
-);
-
-const getTreatmentPlan = ai.defineTool(
-    {
-        name: 'getTreatmentPlan',
-        description: 'Gets the full treatment plan for a specific disease.',
-        inputSchema: z.object({ disease: z.string() }),
-        outputSchema: z.object({
-            Doctor: z.string(),
-            Department: z.string(),
-            Symptoms: z.string(),
-            Medication: z.string(),
-            Urgency: z.string(),
-            'Inventory Needed': z.string(),
-        }).optional(),
-    },
-    async ({ disease }) => {
-        const d = diseaseDatabase.find(d => d.disease.toLowerCase() === disease.toLowerCase());
-        if (!d) return undefined;
-        return {
-            Doctor: d.doctors,
+const findChronicDiseases = () => {
+    return diseaseDatabase
+        .filter(d => d.chronic.toLowerCase() === 'yes')
+        .map(d => ({
+            Disease: d.disease,
             Department: d.department,
-            Symptoms: d.symptoms,
+            Doctor: d.doctors,
             Medication: d.medication,
+        }));
+};
+
+const findDoctorsBySymptoms = (symptoms: string[]) => {
+    const lowerCaseSymptoms = symptoms.map(s => s.toLowerCase());
+    return diseaseDatabase
+        .filter(d => lowerCaseSymptoms.some(s => d.symptoms.toLowerCase().includes(s)))
+        .map(d => ({
+            Condition: d.disease,
+            Department: d.department,
+            Doctor: d.doctors,
+            'Urgency Level': d.urgency,
+        }));
+};
+
+const findDiseasesByDoctor = (doctorName: string) => {
+    const diseases = diseaseDatabase
+        .filter(d => d.doctors.toLowerCase().includes(doctorName.toLowerCase()));
+    const total = diseases.length;
+    return diseases.map(d => ({
+        name: d.disease,
+        value: Math.round((1 / total) * 100),
+    }));
+};
+
+const checkInventory = (itemName: string) => {
+    const mockInventoryLevels: { [key: string]: number } = {
+        'antimalarial drugs': 70,
+        'iv fluids': 50,
+        'oxygen cylinders': 20,
+        'paracetamol': 90,
+        'platelet packs': 60,
+        'antibiotics': 80,
+    };
+    const key = Object.keys(mockInventoryLevels).find(k => k.includes(itemName.toLowerCase()));
+    return key ? [{ name: key, value: mockInventoryLevels[key] }] : [{ name: itemName, value: Math.floor(Math.random() * 80) + 20 }];
+};
+
+const getSymptomFrequency = () => {
+    const symptomCounts: { [key: string]: number } = {};
+    diseaseDatabase.forEach(d => {
+        d.symptoms.split(', ').forEach(symptom => {
+            symptomCounts[symptom] = (symptomCounts[symptom] || 0) + 1;
+        });
+    });
+    return Object.entries(symptomCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([name, value]) => ({ name, value }));
+};
+
+const findDiseasesBySymptomWithUrgency = (symptom: string) => {
+    return diseaseDatabase
+        .filter(d => d.symptoms.toLowerCase().includes(symptom.toLowerCase()))
+        .map(d => ({
+            Disease: d.disease,
             Urgency: d.urgency,
-            'Inventory Needed': d.inventory,
-        };
-    }
-);
+            Chronic: d.chronic,
+            Doctor: d.doctors,
+        }));
+};
 
+const getAverageDiseaseDuration = () => {
+    const durations = diseaseDatabase.map(d => parseInt(d.duration, 10));
+    const average = durations.reduce((acc, d) => acc + d, 0) / durations.length;
+    const distribution = [
+        { name: '1-3 days', value: durations.filter(d => d >= 1 && d <= 3).length },
+        { name: '4-6 days', value: durations.filter(d => d >= 4 && d <= 6).length },
+        { name: '7-10 days', value: durations.filter(d => d >= 7 && d <= 10).length },
+    ];
+    return { average, distribution };
+};
 
-const careBotSystemPrompt = `You are an expert medical data analyst AI. Your name is CareBot.
-You will answer user questions based on a knowledge base of diseases.
-You have a number of tools at your disposal to query this data.
-Based on the user's query, you MUST select the most appropriate tool and use its output to formulate a concise, one-line answer.
-You MUST also determine the best way to visualize the data from the tool. Valid chart types are 'bar', 'pie', and 'table'.
-If the query is ambiguous, ask a clarifying question.
-If no tool can answer the question, state that you cannot answer and recommend a human expert.
-Your final output MUST be a JSON object with 'answer', 'chartType', and 'chartData' (as a JSON string).`;
+const getDepartmentLoad = () => {
+    const departmentCounts: { [key: string]: number } = {};
+    diseaseDatabase.forEach(d => {
+        departmentCounts[d.department] = (departmentCounts[d.department] || 0) + 1;
+    });
+    return Object.entries(departmentCounts).map(([name, value]) => ({ name, value }));
+};
+
+const getTreatmentPlan = (disease: string) => {
+    const d = diseaseDatabase.find(d => d.disease.toLowerCase() === disease.toLowerCase());
+    if (!d) return undefined;
+    return {
+        Doctor: d.doctors,
+        Department: d.department,
+        Symptoms: d.symptoms,
+        Medication: d.medication,
+        Urgency: d.urgency,
+        'Inventory Needed': d.inventory,
+    };
+};
 
 const careBotFlow = ai.defineFlow(
     {
@@ -288,36 +175,115 @@ const careBotFlow = ai.defineFlow(
         inputSchema: z.object({ query: z.string() }),
         outputSchema: CareBotOutputSchema,
     },
-    async (input) => {
-        const llmResponse = await ai.generate({
-            model: 'gemini-1.5-pro',
-            prompt: input.query,
-            system: careBotSystemPrompt,
-            tools: [
-                findDiseasesByUrgency,
-                findChronicDiseases,
-                findDoctorsBySymptoms,
-                findDiseasesByDoctor,
-                checkInventory,
-                getSymptomFrequency,
-                findDiseasesBySymptomWithUrgency,
-                getAverageDiseaseDuration,
-                getDepartmentLoad,
-                getTreatmentPlan,
-            ],
-            output: {
-                format: 'json',
-                schema: CareBotOutputSchema,
-            },
-        });
-        
-        const output = llmResponse.output();
-        if (!output) {
+    async ({ query }) => {
+        const lowerCaseQuery = query.toLowerCase();
+
+        if (lowerCaseQuery.includes('urgency')) {
+            const urgency = lowerCaseQuery.includes('high') ? 'high' : lowerCaseQuery.includes('critical') ? 'critical' : 'medium';
+            const data = findDiseasesByUrgency(urgency);
             return {
-                answer: "I was unable to process that request. Please try again.",
+                answer: `Here are the diseases currently classified as ${urgency} urgency.`,
+                chartType: 'bar',
+                chartData: JSON.stringify(data),
             };
         }
-        return output;
+
+        if (lowerCaseQuery.includes('chronic')) {
+            const data = findChronicDiseases();
+            return {
+                answer: 'These diseases are marked as chronic and require long-term care.',
+                chartType: 'table',
+                chartData: JSON.stringify(data),
+            };
+        }
+
+        if (lowerCaseQuery.includes('treat') || lowerCaseQuery.includes('symptoms')) {
+            const symptoms = ['abdominal pain', 'nausea', 'fever', 'cough', 'headache'].filter(s => lowerCaseQuery.includes(s));
+            if (symptoms.length > 0) {
+                 const data = findDoctorsBySymptoms(symptoms);
+                 return {
+                    answer: `Based on symptoms, potential conditions are: ${data.map(d => d.Condition).join(', ')}.`,
+                    chartType: 'table',
+                    chartData: JSON.stringify(data),
+                };
+            }
+        }
+        
+        if (lowerCaseQuery.includes('dr.') || lowerCaseQuery.includes('doctor')) {
+            const doctor = diseaseDatabase.find(d => lowerCaseQuery.includes(d.doctors.toLowerCase().split(',')[0].split(' ')[1]))?.doctors.split(',')[0];
+            if (doctor) {
+                const data = findDiseasesByDoctor(doctor);
+                return {
+                    answer: `${doctor} is currently handling these conditions.`,
+                    chartType: 'pie',
+                    chartData: JSON.stringify(data),
+                };
+            }
+        }
+
+        if (lowerCaseQuery.includes('inventory') || lowerCaseQuery.includes('enough')) {
+            const item = ['antimalarial drugs', 'iv fluids', 'oxygen cylinders'].find(i => lowerCaseQuery.includes(i));
+             if (item) {
+                const data = checkInventory(item);
+                return {
+                    answer: `Checking inventory for ${item}.`,
+                    chartType: 'bar',
+                    chartData: JSON.stringify(data),
+                };
+            }
+        }
+        
+        if (lowerCaseQuery.includes('frequently') && lowerCaseQuery.includes('symptoms')) {
+            const data = getSymptomFrequency();
+            return {
+                answer: 'These are the most frequently reported symptoms.',
+                chartType: 'bar', // No heatmap, but bar is good
+                chartData: JSON.stringify(data),
+            }
+        }
+
+        if (lowerCaseQuery.includes('chest pain')) {
+            const data = findDiseasesBySymptomWithUrgency('chest pain');
+             return {
+                answer: 'Chest pain can indicate several conditions. Here\'s a comparison.',
+                chartType: 'table',
+                chartData: JSON.stringify(data),
+            };
+        }
+
+        if (lowerCaseQuery.includes('average disease duration')) {
+            const data = getAverageDiseaseDuration();
+            return {
+                answer: `The average duration is ~${data.average.toFixed(1)} days. Here is the distribution.`,
+                chartType: 'bar',
+                chartData: JSON.stringify(data.distribution),
+            };
+        }
+
+        if (lowerCaseQuery.includes('department') && lowerCaseQuery.includes('load')) {
+             const data = getDepartmentLoad();
+             return {
+                answer: 'Here is the breakdown of patient load by department.',
+                chartType: 'bar',
+                chartData: JSON.stringify(data),
+            };
+        }
+        
+        if (lowerCaseQuery.includes('treatment plan')) {
+            const disease = ['dengue', 'flu', 'covid-19'].find(d => lowerCaseQuery.includes(d));
+            if (disease) {
+                const data = getTreatmentPlan(disease);
+                return {
+                    answer: `Showing treatment plan for ${disease}.`,
+                    chartType: 'table',
+                    chartData: JSON.stringify(data ? [data] : []),
+                };
+            }
+        }
+
+        return {
+            answer: "I am sorry, I can't answer that question. Please try rephrasing or ask about diseases, doctors, inventory, or symptoms.",
+        };
     }
 );
 
