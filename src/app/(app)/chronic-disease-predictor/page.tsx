@@ -9,10 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, AlertTriangle, Bot, Activity, User, Calendar, Stethoscope, Building } from 'lucide-react';
+import { Loader2, AlertTriangle, Bot, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { PredictionHistoryChart } from '@/components/analytics/prediction-history-chart';
 import { predictionHistory } from '@/lib/data';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -54,23 +55,29 @@ function PredictionResults({ state }: { state: PredictChronicDiseaseState }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-            <p className="font-semibold text-muted-foreground">Predicted Disease</p>
-            <p className="text-lg font-bold">{disease}</p>
-        </div>
-        <div className="space-y-2">
-            <p className="font-semibold text-muted-foreground">Chronic Condition</p>
+            <p className="font-semibold text-muted-foreground">Chronic Condition Assessment</p>
             <Badge variant={isChronic ? 'destructive' : 'secondary'}>
                 {isChronic ? 'Yes, likely chronic' : 'No, likely not chronic'}
             </Badge>
         </div>
-         <div className="space-y-2">
-            <p className="font-semibold text-muted-foreground">Recommended Department</p>
-             <p className="flex items-center gap-2"><Building className="h-4 w-4" /> {department || 'N/A'}</p>
-        </div>
-         <div className="space-y-2">
-            <p className="font-semibold text-muted-foreground">Available Doctor(s)</p>
-            <p className="flex items-center gap-2"><Stethoscope className="h-4 w-4" /> {availableDoctors || 'N/A'}</p>
-        </div>
+        
+        <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Predicted Disease</TableHead>
+                    <TableHead>Department</TableHead>
+                    <TableHead>Available Doctor(s)</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                <TableRow>
+                    <TableCell className="font-medium">{disease}</TableCell>
+                    <TableCell>{department}</TableCell>
+                    <TableCell>{availableDoctors}</TableCell>
+                </TableRow>
+            </TableBody>
+        </Table>
+
         <div className="space-y-2">
             <p className="font-semibold text-muted-foreground">Reasoning</p>
             <p className="text-sm">{reasoning}</p>
