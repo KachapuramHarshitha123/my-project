@@ -81,9 +81,6 @@ export default function InventoryPage() {
                 <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground">
                 Supply Inventory
                 </h1>
-                <p className="text-muted-foreground">
-                Manage stock levels and predictive alerts for critical supplies.
-                </p>
             </div>
             <AddInventoryItemForm formAction={addFormAction} state={addState} isPending={isAddPending} />
         </div>

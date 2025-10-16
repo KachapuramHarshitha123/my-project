@@ -30,15 +30,11 @@ export default function PatientsPage() {
         <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground">
           Patient Management
         </h1>
-        <p className="text-muted-foreground">
-          View and manage patient records.
-        </p>
       </div>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
             <div>
                 <CardTitle>All Patients</CardTitle>
-                <CardDescription>A list of all patients in the system.</CardDescription>
             </div>
             <PatientRegistrationForm />
         </CardHeader>

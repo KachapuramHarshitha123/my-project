@@ -79,9 +79,6 @@ export default function AnalyticsPage() {
         <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground">
           Analytics Dashboard
         </h1>
-        <p className="text-muted-foreground">
-          Insights and trends for public health management.
-        </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

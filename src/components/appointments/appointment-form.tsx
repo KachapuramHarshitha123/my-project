@@ -52,7 +52,6 @@ export function AppointmentForm({ physicians }: AppointmentFormProps) {
     <Card>
       <CardHeader>
         <CardTitle>New Appointment</CardTitle>
-        <CardDescription>Fill out the form to schedule a new appointment.</CardDescription>
       </CardHeader>
       <CardContent>
         <form ref={formRef} action={handleAction} className="space-y-4">

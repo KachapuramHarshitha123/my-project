@@ -123,16 +123,12 @@ export default function SymptomEvaluatorPage() {
                 <Activity className="inline-block h-8 w-8 mr-2 text-primary" />
                 Symptom Evaluator
             </h1>
-            <p className="text-muted-foreground">
-                Enter symptoms to evaluate a condition and see historical trends.
-            </p>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-5">
             <Card className="lg:col-span-2">
                 <CardHeader>
                     <CardTitle>Symptom Information</CardTitle>
-                    <CardDescription>Enter patient details, main symptoms and their duration.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form ref={formRef} action={handleAction} className="space-y-4">

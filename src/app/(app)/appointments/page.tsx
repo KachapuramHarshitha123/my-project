@@ -19,9 +19,6 @@ export default function AppointmentsPage() {
         <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground">
           Appointment Scheduling
         </h1>
-        <p className="text-muted-foreground">
-          Manage and schedule patient appointments.
-        </p>
       </div>
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-1">
@@ -33,7 +30,6 @@ export default function AppointmentsPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Upcoming & Past Appointments</CardTitle>
-                    <CardDescription>A list of all scheduled appointments.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Table>
