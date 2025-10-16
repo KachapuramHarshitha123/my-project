@@ -68,10 +68,10 @@ interface DiseaseInfo {
 const knowledgeDB: DiseaseInfo[] = knowledgeBaseData
     .trim()
     .split('\n')
-    .slice(2) // Skip header and separator
+    .slice(2)
     .map(line => {
         const parts = line.split('|').map(s => s.trim());
-        if (parts.length < 11) return null; // Handle empty lines or malformed rows
+        if (parts.length < 10) return null;
         return {
             disease: parts[1] || '',
             symptoms: parts[2] || '',
@@ -83,14 +83,14 @@ const knowledgeDB: DiseaseInfo[] = knowledgeBaseData
             medication: parts[8] || '',
             inventory: parts[9] || '',
         };
-    }).filter((item): item is DiseaseInfo => item !== null);
+    }).filter((item): item is DiseaseInfo => item !== null && item.disease !== '');
 
 const findDiseaseInfo = ai.defineTool(
     {
         name: 'findDiseaseInfo',
         description: 'Looks up information about a specific disease or symptoms from the knowledge base.',
         inputSchema: z.object({
-            diseaseOrSymptom: z.string().describe("The name of the disease or a symptom to look for."),
+            searchTerm: z.string().describe("The name of the disease or a symptom to look for."),
         }),
         outputSchema: z.array(z.object({
             disease: z.string(),
@@ -103,7 +103,7 @@ const findDiseaseInfo = ai.defineTool(
         })),
     },
     async (input) => {
-        const searchTerm = input.diseaseOrSymptom.toLowerCase();
+        const searchTerm = input.searchTerm.toLowerCase();
         const results = knowledgeDB.filter(
             d => d.disease.toLowerCase().includes(searchTerm) || d.symptoms.toLowerCase().includes(searchTerm)
         );
@@ -121,6 +121,26 @@ const findDiseaseInfo = ai.defineTool(
 );
 
 
+const triagePrompt = ai.definePrompt(
+    {
+        name: 'triagePrompt',
+        input: { schema: IntelligentQueryTriageInputSchema },
+        output: { schema: IntelligentQueryTriageOutputSchema },
+        tools: [findDiseaseInfo],
+        system: `You are an expert medical assistant AI for a public health clinic. 
+        Your goal is to answer user queries based on a knowledge base of diseases.
+        Use the 'findDiseaseInfo' tool to get information.
+        
+        - If the user asks a general question about a disease or symptom, use the tool and format the answer clearly.
+        - Analyze the results from the tool to provide insights. For example, if multiple diseases are returned, present them in a table. If a query is about urgency, list the diseases that match.
+        - Based on the 'Urgency Level' from the tool's output, determine if escalation is needed. 'High' or 'Critical' urgency always requires escalation.
+        - If the tool returns no results, state that you could not find information and recommend speaking to a professional. In this case, escalation is always required.
+        - For visualizations, suggest them in your text response (e.g., "Here is a breakdown... (as a Pie Chart)").
+        - Be conversational and helpful.`,
+    },
+);
+
+
 const intelligentQueryTriageFlow = ai.defineFlow(
   {
     name: 'intelligentQueryTriageFlow',
@@ -128,29 +148,17 @@ const intelligentQueryTriageFlow = ai.defineFlow(
     outputSchema: IntelligentQueryTriageOutputSchema,
   },
   async (input) => {
-    const searchResults = await findDiseaseInfo({ diseaseOrSymptom: input.query });
-
-    if (searchResults.length > 0) {
-      const result = searchResults[0]; // Take the first best match
-      const answer = `Based on your query, I found information on **${result.disease}**:
-- **Symptoms**: ${result.symptoms}
-- **Chronic Condition**: ${result.isChronic}
-- **Recommended Department**: ${result.department}
-- **Urgency Level**: ${result.urgency}
-- **Suggested Medication**: ${result.medication}
-- **Inventory Needs**: ${result.inventory}`;
-
-      const shouldEscalate = result.urgency.toLowerCase() === 'high' || result.urgency.toLowerCase() === 'critical';
-
+    const { output } = await triagePrompt(input);
+    
+    if (!output) {
       return {
-        answer,
-        escalate: shouldEscalate,
+        answer: "I was unable to process your request at this time. Please try again later.",
+        escalate: true,
       };
     }
 
-    return {
-      answer: "I could not find any details for your query in the knowledge base. I recommend speaking to a professional for more information.",
-      escalate: true,
-    };
+    return output;
   }
 );
+
+    
