@@ -31,7 +31,7 @@ export default function SignupPage() {
             <div className="grid gap-4">
             <div className="grid gap-2">
                 <Label htmlFor="full-name">Full name</Label>
-                <Input id="full-name" placeholder="Max Robinson" required />
+                <Input id="full-name" placeholder="Max Robinson" required suppressHydrationWarning />
             </div>
             <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
@@ -40,11 +40,12 @@ export default function SignupPage() {
                 type="email"
                 placeholder="m@example.com"
                 required
+                suppressHydrationWarning
                 />
             </div>
             <div className="grid gap-2">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" />
+                <Input id="password" type="password" suppressHydrationWarning />
             </div>
             <Button type="submit" className="w-full">
                 Create an account
