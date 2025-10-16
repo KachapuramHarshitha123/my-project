@@ -87,46 +87,55 @@ const knowledgeDB: DiseaseInfo[] = knowledgeBaseData
 const findDiseaseInfo = ai.defineTool(
     {
         name: 'findDiseaseInfo',
-        description: 'Looks up information about a specific disease from the knowledge base.',
+        description: 'Looks up information about a specific disease or symptoms from the knowledge base.',
         inputSchema: z.object({
             diseaseOrSymptom: z.string().describe("The name of the disease or a symptom to look for."),
         }),
-        outputSchema: z.object({
-            found: z.boolean(),
-            info: z.object({
-                disease: z.string(),
-                symptoms: z.string(),
-                isChronic: z.string(),
-                department: z.string(),
-                urgency: z.string(),
-                medication: z.string(),
-                inventory: z.string(),
-            }).optional(),
-        }),
+        outputSchema: z.array(z.object({
+            disease: z.string(),
+            symptoms: z.string(),
+            isChronic: z.string(),
+            department: z.string(),
+            urgency: z.string(),
+            medication: z.string(),
+            inventory: z.string(),
+        })),
     },
     async (input) => {
         const searchTerm = input.diseaseOrSymptom.toLowerCase();
-        const found = knowledgeDB.find(
+        const results = knowledgeDB.filter(
             d => d.disease.toLowerCase().includes(searchTerm) || d.symptoms.toLowerCase().includes(searchTerm)
         );
 
-        if (found) {
-            return {
-                found: true,
-                info: {
-                    disease: found.disease,
-                    symptoms: found.symptoms,
-                    isChronic: found.chronic,
-                    department: found.department,
-                    urgency: found.urgency,
-                    medication: found.medication,
-                    inventory: found.inventory,
-                },
-            };
-        }
-        return { found: false };
+        return results.map(found => ({
+            disease: found.disease,
+            symptoms: found.symptoms,
+            isChronic: found.chronic,
+            department: found.department,
+            urgency: found.urgency,
+            medication: found.medication,
+            inventory: found.inventory,
+        }));
     }
 );
+
+
+const triagePrompt = ai.definePrompt({
+    name: 'triagePrompt',
+    input: { schema: IntelligentQueryTriageInputSchema },
+    output: { schema: IntelligentQueryTriageOutputSchema },
+    tools: [findDiseaseInfo],
+    prompt: `You are an expert medical triage assistant. Your goal is to answer user questions based *only* on the information available in the provided knowledge base using the 'findDiseaseInfo' tool.
+
+    - Analyze the user's query: '{{query}}'
+    - Use the 'findDiseaseInfo' tool to search for relevant diseases or symptoms.
+    - If you find relevant information, synthesize it into a helpful, clear, and concise answer. Present the information in a readable format (e.g., using bullet points).
+    - Determine if the situation requires escalation. A query should be escalated if the urgency level is 'High' or 'Critical', or if you cannot find any information in the knowledge base.
+    - If you cannot find any information, your answer MUST be: "I could not find any details for your query in the knowledge base. I recommend speaking to a professional for more information." and you MUST set escalate to true.
+    - Do not make up information. Stick strictly to the tool's output.
+    `,
+});
+
 
 const intelligentQueryTriageFlow = ai.defineFlow(
   {
@@ -135,30 +144,15 @@ const intelligentQueryTriageFlow = ai.defineFlow(
     outputSchema: IntelligentQueryTriageOutputSchema,
   },
   async (input) => {
-    const result = await findDiseaseInfo({ diseaseOrSymptom: input.query });
-
-    if (result.found && result.info) {
-      const { disease, symptoms, isChronic, department, urgency, medication } = result.info;
-      const answer = `Based on your query, here is the information for '${disease}':
-- **Symptoms**: ${symptoms}
-- **Condition Type**: ${isChronic === 'Yes' ? 'Chronic' : 'Non-Chronic'}
-- **Urgency**: ${urgency}
-- **Recommended Department**: ${department}
-- **Suggested Medication**: ${medication}
-      
-If you are experiencing severe symptoms, please seek medical attention immediately.`;
-      
-      const isUrgent = urgency.toLowerCase() === 'high' || urgency.toLowerCase() === 'critical';
-
+    const { output } = await triagePrompt(input);
+    if (!output) {
       return {
-        answer,
-        escalate: isUrgent,
+        answer: "I'm sorry, I was unable to process your request. Please try again.",
+        escalate: true,
       };
     }
-
-    return {
-      answer: "I could not find any details for your query in the knowledge base. I recommend speaking to a professional for more information.",
-      escalate: true,
-    };
+    return output;
   }
 );
+
+    
