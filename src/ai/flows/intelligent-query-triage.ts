@@ -49,7 +49,7 @@ const knowledgeBaseData = `
 | Anemia          | Fatigue, Weakness, Pale skin      | 10              | Yes     | Hematology           | Dr. Neha            | Medium        | Iron supplements           | Iron Supplements            |
 | Depression      | Fatigue, Weight loss, Appetite    | 10              | Yes     | Psychiatry           | Dr. Iqbal           | Medium        | Antidepressants            | Medications                 |
 | Hyperthyroidism | Weight loss, Fast heartbeat       | 10              | Yes     | Endocrinology        | Dr. Anjali          | Medium        | Thyroid medications        | Medications                 |
-| Tuberculosis    | Night sweats, Cough, Weight loss  | 10              | Yes     | Pulmonology          | Dr. Farhan          | High          | Antibiotics (long term)    | TB Drugs                    |
+| Tuberculosis    | Night sweats, Cough, Wt. loss     | 10              | Yes     | Pulmonology          | Dr. Farhan          | High          | Antibiotics (long term)    | TB Drugs                    |
 | Strep throat    | Sore throat, Fever, Headache      | 3               | No      | ENT                  | Dr. Rajeev          | Medium        | Antibiotics                | Antibiotics                 |
 `;
 
@@ -70,17 +70,17 @@ const knowledgeDB: DiseaseInfo[] = knowledgeBaseData
     .split('\n')
     .slice(2) // Skip header and separator
     .map(line => {
-        const parts = line.split('|').map(s => s.trim());
+        const parts = line.split('|').map(s => s.trim()).slice(1, -1); // remove first and last empty strings
         return {
-            disease: parts[1],
-            symptoms: parts[2],
-            duration: parts[3],
-            chronic: parts[4],
-            department: parts[5],
-            doctors: parts[6],
-            urgency: parts[7],
-            medication: parts[8],
-            inventory: parts[9],
+            disease: parts[0] || '',
+            symptoms: parts[1] || '',
+            duration: parts[2] || '',
+            chronic: parts[3] || '',
+            department: parts[4] || '',
+            doctors: parts[5] || '',
+            urgency: parts[6] || '',
+            medication: parts[7] || '',
+            inventory: parts[8] || '',
         };
     });
 
@@ -162,5 +162,3 @@ If you are experiencing severe symptoms, please seek medical attention immediate
     };
   }
 );
-
-    
