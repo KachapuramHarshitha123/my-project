@@ -4,7 +4,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { appointments as allAppointments, inventory as allInventory, patients as allPatients } from "@/lib/data";
 import { AlertTriangle, Calendar, Download, Users } from "lucide-react";
-import { AttendanceChart } from "@/components/analytics/attendance-chart";
 import { PatientChart } from "@/components/analytics/patient-chart";
 import { Button } from "@/components/ui/button";
 import type { Patient } from "@/lib/types";
@@ -19,13 +18,6 @@ export default function AnalyticsPage() {
     const appointmentsToday = allAppointments.filter(a => {
         const apptDate = new Date(a.dateTime);
         return apptDate.toDateString() === today.toDateString() && a.status === 'Scheduled';
-    }).length;
-
-    const appointmentsYesterday = allAppointments.filter(a => {
-        const apptDate = new Date(a.dateTime);
-        const yesterday = new Date(today);
-        yesterday.setDate(today.getDate() - 1);
-        return apptDate.toDateString() === yesterday.toDateString() && a.status === 'Scheduled';
     }).length;
 
     const handleDownload = () => {
@@ -98,17 +90,6 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
-        <Card className="col-span-1 lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Patient Attendance</CardTitle>
-          </CardHeader>
-          <CardContent>
-              <AttendanceChart 
-                  today={appointmentsToday}
-                  yesterday={appointmentsYesterday}
-              />
-          </CardContent>
-      </Card>
        <Card className="col-span-1 lg:col-span-3">
         <CardHeader className="flex flex-row items-center justify-between">
             <div>
