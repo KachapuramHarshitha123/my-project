@@ -14,7 +14,7 @@ import { Badge } from './ui/badge';
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="icon" disabled={pending}>
+    <Button type="submit" size="icon" disabled={pending} suppressHydrationWarning>
       {pending ? (
         <Loader2 className="h-5 w-5 animate-spin" />
       ) : (
@@ -83,7 +83,7 @@ export function QueryTriage() {
           action={handleAction}
           className="mt-4 flex items-center gap-2"
         >
-          <Input name="query" placeholder="e.g., 'What are the symptoms of the flu?'" required />
+          <Input name="query" placeholder="e.g., 'What are the symptoms of the flu?'" required suppressHydrationWarning />
           <SubmitButton />
         </form>
       </CardContent>
