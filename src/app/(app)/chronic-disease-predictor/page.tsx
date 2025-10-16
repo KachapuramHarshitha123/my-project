@@ -106,19 +106,19 @@ export default function ChronicDiseasePredictorPage() {
                     <form ref={formRef} action={handleAction} className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="symptom1">Symptom 1</Label>
-                            <Input id="symptom1" name="symptom1" placeholder="e.g. Fever" required />
+                            <Input id="symptom1" name="symptom1" placeholder="e.g. Fever" required suppressHydrationWarning />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="symptom2">Symptom 2</Label>
-                            <Input id="symptom2" name="symptom2" placeholder="e.g. Cough" required />
+                            <Input id="symptom2" name="symptom2" placeholder="e.g. Cough" required suppressHydrationWarning />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="symptom3">Symptom 3</Label>
-                            <Input id="symptom3" name="symptom3" placeholder="e.g. Headache" required />
+                            <Input id="symptom3" name="symptom3" placeholder="e.g. Headache" required suppressHydrationWarning />
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="duration">Duration (in days)</Label>
-                            <Input id="duration" name="duration" type="number" placeholder="e.g. 5" required />
+                            <Input id="duration" name="duration" type="number" placeholder="e.g. 5" required suppressHydrationWarning />
                         </div>
                         <SubmitButton />
                     </form>
