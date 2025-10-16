@@ -205,7 +205,6 @@ export default function CareBotPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground">CareBot</h1>
-        <p className="text-muted-foreground">Your AI-powered clinical assistant. Ask me anything about your data.</p>
       </div>
       <div className="space-y-6">
         <Card>
