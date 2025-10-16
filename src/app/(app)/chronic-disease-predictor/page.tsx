@@ -91,6 +91,7 @@ function PredictionResults({ state }: { state: PredictChronicDiseaseState }) {
 export default function ChronicDiseasePredictorPage() {
   const [state, setState] = useState<PredictChronicDiseaseState>({});
   const formRef = useRef<HTMLFormElement>(null);
+  const [historyCount, setHistoryCount] = useState(predictionHistory.length);
 
   const handleAction = async (formData: FormData) => {
     const result = await handleChronicDiseasePrediction({}, formData);
@@ -98,6 +99,7 @@ export default function ChronicDiseasePredictorPage() {
     if (!result.error && !result.fieldErrors) {
         // Form is not reset to show history persistence
         // formRef.current?.reset();
+        setHistoryCount(predictionHistory.length);
     }
   }
 
@@ -155,15 +157,17 @@ export default function ChronicDiseasePredictorPage() {
 
             <div className="lg:col-span-3 space-y-6">
                 <PredictionResults state={state} />
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Prediction History Analysis</CardTitle>
-                        <CardDescription>Breakdown of chronic vs. non-chronic predictions.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <PredictionHistoryChart history={predictionHistory} />
-                    </CardContent>
-                </Card>
+                {historyCount > 0 && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Prediction History Analysis</CardTitle>
+                            <CardDescription>Breakdown of chronic vs. non-chronic predictions.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <PredictionHistoryChart history={predictionHistory} />
+                        </CardContent>
+                    </Card>
+                )}
             </div>
         </div>
     </div>
