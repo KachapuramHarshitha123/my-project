@@ -2,11 +2,12 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { appointments as allAppointments, inventory as allInventory, patients as allPatients } from "@/lib/data";
+import { appointments as allAppointments, inventory as allInventory, patients as allPatients, physicians } from "@/lib/data";
 import { AlertTriangle, Calendar, Download, Users } from "lucide-react";
 import { PatientChart } from "@/components/analytics/patient-chart";
 import { Button } from "@/components/ui/button";
 import type { Patient } from "@/lib/types";
+import { TodaysAppointments } from "@/components/analytics/todays-appointments";
 
 export default function AnalyticsPage() {
     const totalPatients = allPatients.length;
@@ -18,7 +19,7 @@ export default function AnalyticsPage() {
     const appointmentsToday = allAppointments.filter(a => {
         const apptDate = new Date(a.dateTime);
         return apptDate.toDateString() === today.toDateString() && a.status === 'Scheduled';
-    }).length;
+    });
 
     const handleDownload = () => {
         const headers = ["ID", "Name", "Date of Birth", "Contact", "Active Conditions", "Total Visits"];
@@ -75,7 +76,7 @@ export default function AnalyticsPage() {
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{appointmentsToday}</div>
+            <div className="text-2xl font-bold">{appointmentsToday.length}</div>
             <p className="text-xs text-muted-foreground">Scheduled for today</p>
           </CardContent>
         </Card>
@@ -90,6 +91,9 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
+
+        <TodaysAppointments appointments={appointmentsToday} physicians={physicians} />
+
        <Card className="col-span-1 lg:col-span-3">
         <CardHeader className="flex flex-row items-center justify-between">
             <div>

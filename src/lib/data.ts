@@ -69,9 +69,15 @@ export const patients: Patient[] = [
   },
 ];
 
+const today = new Date();
+const todayStr = today.toISOString().split('T')[0];
+
 export const appointments: Appointment[] = [
-  { id: 'appt-1', patientId: 'patient-1', patientName: 'John Doe', physicianId: 'physician-1', dateTime: '2024-08-15T10:00:00', status: 'Scheduled' },
-  { id: 'appt-2', patientId: 'patient-2', patientName: 'Jane Smith', physicianId: 'physician-2', dateTime: '2024-08-15T11:30:00', status: 'Scheduled' },
+  { id: 'appt-1', patientId: 'patient-1', patientName: 'John Doe', physicianId: 'physician-1', dateTime: `${todayStr}T10:00:00`, status: 'Scheduled' },
+  { id: 'appt-2', patientId: 'patient-2', patientName: 'Jane Smith', physicianId: 'physician-2', dateTime: `${todayStr}T11:30:00`, status: 'Scheduled' },
+  { id: 'appt-4', patientId: 'patient-4', patientName: 'Mary Williams', physicianId: 'physician-2', dateTime: `${todayStr}T13:00:00`, status: 'Scheduled' },
+  { id: 'appt-5', patientId: 'patient-1', patientName: 'John Doe', physicianId: 'physician-3', dateTime: `${todayStr}T09:00:00`, status: 'Scheduled' },
+  { id: 'appt-6', patientId: 'patient-3', patientName: 'Peter Jones', physicianId: 'physician-1', dateTime: `${todayStr}T14:30:00`, status: 'Scheduled' },
   { id: 'appt-3', patientId: 'patient-3', patientName: 'Peter Jones', physicianId: 'physician-1', dateTime: '2024-07-30T14:00:00', status: 'Completed' },
 ];
 
