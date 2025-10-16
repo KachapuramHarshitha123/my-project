@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useState, useEffect, useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import {
   Dialog,
   DialogContent,
@@ -40,7 +40,7 @@ export function UpdateInventoryItemForm({ item }: UpdateInventoryItemFormProps) 
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   
-  const [state, formAction] = useFormState(updateInventoryItem, null);
+  const [state, formAction] = useActionState(updateInventoryItem, null);
 
   useEffect(() => {
     if (!state) return;
