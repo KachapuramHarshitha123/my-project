@@ -1,3 +1,4 @@
+
 'use server';
 
 import { ai } from '@/ai/genkit';
@@ -93,6 +94,7 @@ const findDiseasesByDoctor = (doctorName: string) => {
     const diseases = diseaseDatabase
         .filter(d => d.doctors.toLowerCase().includes(doctorName.toLowerCase()));
     const total = diseases.length;
+    if (total === 0) return [];
     return diseases.map(d => ({
         name: d.disease,
         value: Math.round((1 / total) * 100),
@@ -206,7 +208,7 @@ const careBotFlow = ai.defineFlow(
             };
         }
         
-        if (lowerCaseQuery.includes('dr. farhan')) {
+        if (lowerCaseQuery.includes('dr farhan') || lowerCaseQuery.includes('dr. farhan')) {
              const data = findDiseasesByDoctor('Dr. Farhan');
              return {
                 answer: `Dr. Farhan (Pulmonology) is currently handling the following conditions:`,
@@ -271,6 +273,8 @@ const careBotFlow = ai.defineFlow(
 
         return {
             answer: "I am sorry, I can't answer that question. Please try rephrasing or ask about diseases, doctors, inventory, or symptoms.",
+            chartType: undefined,
+            chartData: undefined
         };
     }
 );
