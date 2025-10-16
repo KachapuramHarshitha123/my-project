@@ -48,3 +48,13 @@ export type InventoryItem = {
   dailyConsumption: number;
   nextShipment?: string; // ISO date string
 };
+
+export type PredictionHistory = {
+    id: string;
+    patientName: string;
+    age: number;
+    symptoms: string;
+    predictedDisease: string;
+    isChronic: boolean;
+    predictionDate: string; // ISO date string
+};

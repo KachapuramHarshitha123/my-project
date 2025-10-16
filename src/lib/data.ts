@@ -1,9 +1,21 @@
 
-import type { Patient, Physician, Appointment, FAQ, InventoryItem } from './types';
+import type { Patient, Physician, Appointment, FAQ, InventoryItem, PredictionHistory } from './types';
 
 export const physicians: Physician[] = [
   { id: 'physician-1', name: 'Dr. Evelyn Reed', specialty: 'General Practice', avatarId: 'physician-1', email: 'e.reed@clinicops.com' },
   { id: 'physician-2', name: 'Dr. Marcus Chen', specialty: 'Cardiology', avatarId: 'physician-2', email: 'm.chen@clinicops.com' },
+  { id: 'physician-3', name: 'Dr. Asha', specialty: 'General Medicine', avatarId: 'physician-1', email: 'asha@clinicops.com'},
+  { id: 'physician-4', name: 'Dr. Mehul', specialty: 'General Medicine', avatarId: 'physician-2', email: 'mehul@clinicops.com'},
+  { id: 'physician-5', name: 'Dr. Rao', specialty: 'Infectious Diseases', avatarId: 'physician-1', email: 'rao@clinicops.com'},
+  { id: 'physician-6', name: 'Dr. Farhan', specialty: 'Pulmonology', avatarId: 'physician-2', email: 'farhan@clinicops.com'},
+  { id: 'physician-7', name: 'Dr. Anjali', specialty: 'Neurology', avatarId: 'physician-1', email: 'anjali@clinicops.com'},
+  { id: 'physician-8', name: 'Dr. Kavita', specialty: 'Cardiology', avatarId: 'physician-2', email: 'kavita@clinicops.com'},
+  { id: 'physician-9', name: 'Dr. Singh', specialty: 'Gastroenterology', avatarId: 'physician-1', email: 'singh@clinicops.com'},
+  { id: 'physician-10', name: 'Dr. Nidhi', specialty: 'General Surgery', avatarId: 'physician-2', email: 'nidhi@clinicops.com'},
+  { id: 'physician-11', name: 'Dr. Neha', specialty: 'Rheumatology', avatarId: 'physician-1', email: 'neha@clinicops.com'},
+  { id: 'physician-12', name: 'Dr. Iqbal', specialty: 'Psychiatry', avatarId: 'physician-2', email: 'iqbal@clinicops.com'},
+  { id: 'physician-13', name: 'Dr. Rajeev', specialty: 'ENT', avatarId: 'physician-1', email: 'rajeev@clinicops.com'},
+
 ];
 
 export const patients: Patient[] = [
@@ -102,4 +114,11 @@ export const inventory: InventoryItem[] = [
     { id: 'inv-3', itemName: 'Tdap Vaccines', currentStock: 48, reorderThreshold: 50, dailyConsumption: 2, nextShipment: getFutureDate(5) },
     { id: 'inv-4', itemName: 'Surgical Masks', currentStock: 500, reorderThreshold: 200, dailyConsumption: 50, nextShipment: getFutureDate(12) },
     { id: 'inv-5', itemName: 'Hand Sanitizer (500ml)', currentStock: 110, reorderThreshold: 100, dailyConsumption: 10, nextShipment: getFutureDate(3) },
+];
+
+
+export const predictionHistory: PredictionHistory[] = [
+    { id: 'hist-1', patientName: 'John Doe', age: 35, symptoms: 'Fever, Cough, Headache', predictedDisease: 'Flu', isChronic: false, predictionDate: '2024-05-01T10:00:00Z' },
+    { id: 'hist-2', patientName: 'Jane Smith', age: 42, symptoms: 'Headache, Nausea, Sensitivity to light', predictedDisease: 'Migraine', isChronic: true, predictionDate: '2024-05-02T11:00:00Z' },
+    { id: 'hist-3', patientName: 'Peter Jones', age: 58, symptoms: 'Wheezing, Shortness of breath, Chest tightness', predictedDisease: 'Asthma', isChronic: true, predictionDate: '2024-05-03T12:00:00Z' },
 ];

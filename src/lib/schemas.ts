@@ -1,3 +1,4 @@
+
 import { z } from 'zod';
 
 export const SymptomEvaluatorInputSchema = z.object({
@@ -18,6 +19,8 @@ export const SymptomEvaluatorOutputSchema = z.object({
 export type SymptomEvaluatorOutput = z.infer<typeof SymptomEvaluatorOutputSchema>;
 
 export const PredictChronicDiseaseInputSchema = z.object({
+  patientName: z.string().min(1, "Patient name is required.").describe("The patient's name."),
+  age: z.coerce.number().min(1, "Age is required and must be a positive number.").describe("The patient's age."),
   symptom1: z.string().min(1, "Symptom 1 is required.").describe('The first symptom.'),
   symptom2: z.string().min(1, "Symptom 2 is required.").describe('The second symptom.'),
   symptom3: z.string().min(1, "Symptom 3 is required.").describe('The third symptom.'),
@@ -29,5 +32,7 @@ export const PredictChronicDiseaseOutputSchema = z.object({
   disease: z.string().describe('The predicted disease name.'),
   isChronic: z.boolean().describe('Whether the disease is predicted to be chronic.'),
   reasoning: z.string().describe('A brief explanation for the prediction.'),
+  department: z.string().optional().describe('The recommended department.'),
+  availableDoctors: z.string().optional().describe('The available doctors for the department.'),
 });
 export type PredictChronicDiseaseOutput = z.infer<typeof PredictChronicDiseaseOutputSchema>;

@@ -5,8 +5,8 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { intelligentQueryTriage } from '@/ai/flows/intelligent-query-triage';
 import { evaluateSymptoms } from '@/ai/flows/symptom-evaluator-flow';
-import { findDiseaseFromSymptoms, predictChronicDisease } from '@/ai/flows/disease-chronicness-flow';
-import { faqs, appointments, inventory, physicians, patients } from '@/lib/data';
+import { predictChronicDisease } from '@/ai/flows/disease-chronicness-flow';
+import { faqs, appointments, inventory, physicians, patients, predictionHistory } from '@/lib/data';
 import { SymptomEvaluatorOutputSchema, SymptomEvaluatorInputSchema, PredictChronicDiseaseOutputSchema, PredictChronicDiseaseInputSchema } from '@/lib/schemas';
 
 const QuerySchema = z.object({
@@ -372,6 +372,19 @@ export async function handleChronicDiseasePrediction(
 
   try {
     const result = await predictChronicDisease(validatedFields.data);
+    
+    // Save to history
+    predictionHistory.push({
+      id: `hist-${Date.now()}`,
+      patientName: validatedFields.data.patientName,
+      age: validatedFields.data.age,
+      symptoms: [validatedFields.data.symptom1, validatedFields.data.symptom2, validatedFields.data.symptom3].join(', '),
+      predictedDisease: result.disease,
+      isChronic: result.isChronic,
+      predictionDate: new Date().toISOString(),
+    });
+
+    revalidatePath('/chronic-disease-predictor');
     return { data: result };
   } catch (e: any) {
     console.error('[handleChronicDiseasePrediction Error]', e);

@@ -9,8 +9,10 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, AlertTriangle, Bot, Activity } from 'lucide-react';
+import { Loader2, AlertTriangle, Bot, Activity, User, Calendar, Stethoscope, Building } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { PredictionHistoryChart } from '@/components/analytics/prediction-history-chart';
+import { predictionHistory } from '@/lib/data';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -37,7 +39,7 @@ function PredictionResults({ state }: { state: PredictChronicDiseaseState }) {
     return null;
   }
 
-  const { disease, isChronic, reasoning } = state.data;
+  const { disease, isChronic, reasoning, department, availableDoctors } = state.data;
 
   return (
     <Card>
@@ -52,18 +54,26 @@ function PredictionResults({ state }: { state: PredictChronicDiseaseState }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-            <p className="font-semibold">Predicted Disease</p>
-            <p>{disease}</p>
+            <p className="font-semibold text-muted-foreground">Predicted Disease</p>
+            <p className="text-lg font-bold">{disease}</p>
         </div>
         <div className="space-y-2">
-            <p className="font-semibold">Chronic Condition</p>
+            <p className="font-semibold text-muted-foreground">Chronic Condition</p>
             <Badge variant={isChronic ? 'destructive' : 'secondary'}>
                 {isChronic ? 'Yes, likely chronic' : 'No, likely not chronic'}
             </Badge>
         </div>
+         <div className="space-y-2">
+            <p className="font-semibold text-muted-foreground">Recommended Department</p>
+             <p className="flex items-center gap-2"><Building className="h-4 w-4" /> {department || 'N/A'}</p>
+        </div>
+         <div className="space-y-2">
+            <p className="font-semibold text-muted-foreground">Available Doctor(s)</p>
+            <p className="flex items-center gap-2"><Stethoscope className="h-4 w-4" /> {availableDoctors || 'N/A'}</p>
+        </div>
         <div className="space-y-2">
-            <p className="font-semibold">Reasoning</p>
-            <p className="text-muted-foreground">{reasoning}</p>
+            <p className="font-semibold text-muted-foreground">Reasoning</p>
+            <p className="text-sm">{reasoning}</p>
         </div>
       </CardContent>
     </Card>
@@ -79,7 +89,7 @@ export default function ChronicDiseasePredictorPage() {
     const result = await handleChronicDiseasePrediction({}, formData);
     setState(result);
     if (!result.error && !result.fieldErrors) {
-        // Optionally reset form on success
+        // Form is not reset to show history persistence
         // formRef.current?.reset();
     }
   }
@@ -92,18 +102,29 @@ export default function ChronicDiseasePredictorPage() {
                 Chronic Disease Predictor
             </h1>
             <p className="text-muted-foreground">
-                Enter symptoms to predict if a condition is chronic.
+                Enter symptoms to predict if a condition is chronic and see historical trends.
             </p>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-2">
-            <Card>
+        <div className="grid gap-8 lg:grid-cols-5">
+            <Card className="lg:col-span-2">
                 <CardHeader>
                     <CardTitle>Symptom Information</CardTitle>
-                    <CardDescription>Enter three main symptoms and their duration.</CardDescription>
+                    <CardDescription>Enter patient details, main symptoms and their duration.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form ref={formRef} action={handleAction} className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="patientName">Patient Name</Label>
+                                <Input id="patientName" name="patientName" placeholder="e.g. Jane Doe" required suppressHydrationWarning />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="age">Age</Label>
+                                <Input id="age" name="age" type="number" placeholder="e.g. 42" required suppressHydrationWarning />
+                            </div>
+                        </div>
+
                         <div className="space-y-2">
                             <Label htmlFor="symptom1">Symptom 1</Label>
                             <Input id="symptom1" name="symptom1" placeholder="e.g. Fever" required suppressHydrationWarning />
@@ -125,8 +146,17 @@ export default function ChronicDiseasePredictorPage() {
                 </CardContent>
             </Card>
 
-            <div className="space-y-6">
+            <div className="lg:col-span-3 space-y-6">
                 <PredictionResults state={state} />
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Prediction History Analysis</CardTitle>
+                        <CardDescription>Breakdown of chronic vs. non-chronic predictions.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <PredictionHistoryChart history={predictionHistory} />
+                    </CardContent>
+                </Card>
             </div>
         </div>
     </div>
