@@ -4,9 +4,14 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { evaluateSymptoms } from '@/ai/flows/disease-chronicness-flow';
-import { appointments, inventory, physicians, patients } from '@/lib/data';
+import { appointments, physicians, patients, inventory as initialInventory } from '@/lib/data';
 import { SymptomEvaluationOutputSchema, SymptomEvaluationInputSchema, type CareBotOutput } from '@/lib/schemas';
 import { handleCareBotQuery } from '@/ai/flows/carebot-flow';
+import type { InventoryItem } from './types';
+
+// In a real app, you would use a database. For this demo, we'll use an in-memory array.
+const inventory: InventoryItem[] = [...initialInventory];
+
 
 const AppointmentSchema = z.object({
   patientName: z.string().min(1, 'Patient name is required.'),
@@ -178,7 +183,8 @@ export type AddInventoryItemState = {
         itemName?: string[];
         currentStock?: string[];
         reorderThreshold?: string[];
-    }
+    };
+    newItem?: InventoryItem;
 };
 
 export async function addInventoryItem(
@@ -201,20 +207,22 @@ export async function addInventoryItem(
 
     const { itemName, currentStock, reorderThreshold } = validatedFields.data;
 
-    const newItem = {
+    const newItem: InventoryItem = {
         id: `inv-${Date.now()}`,
         itemName,
         currentStock,
         reorderThreshold,
         dailyConsumption: 0,
     };
+    
+    // In a real app, this would be a database operation.
+    inventory.unshift(newItem);
 
-    inventory.push(newItem);
-
-    revalidatePath('/', 'layout');
+    revalidatePath('/inventory');
     return {
         message: `${itemName} added to inventory.`,
         status: 'success',
+        newItem: newItem
     };
 }
 
@@ -229,7 +237,9 @@ export type UpdateInventoryItemState = {
     status: 'success' | 'error';
     errors?: {
         currentStock?: string[];
-    }
+    };
+    updatedItem?: InventoryItem;
+    itemId?: string;
 };
 
 export async function updateInventoryItem(
@@ -246,6 +256,7 @@ export async function updateInventoryItem(
             message: 'Invalid form data.',
             status: 'error',
             errors: validatedFields.error.flatten().fieldErrors,
+            itemId: formData.get('itemId') as string,
         };
     }
 
@@ -257,15 +268,18 @@ export async function updateInventoryItem(
         return {
             message: 'Item not found.',
             status: 'error',
+            itemId: itemId,
         };
     }
 
     inventory[itemIndex].currentStock = currentStock;
 
-    revalidatePath('/', 'layout');
+    revalidatePath('/inventory');
     return {
         message: 'Inventory stock updated successfully!',
         status: 'success',
+        updatedItem: inventory[itemIndex],
+        itemId: itemId,
     };
 }
 

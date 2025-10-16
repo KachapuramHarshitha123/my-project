@@ -3,24 +3,53 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { inventory as currentInventory } from "@/lib/data";
+import { inventory as initialInventory } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { AddInventoryItemForm } from "@/components/inventory/add-inventory-item-form";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { UpdateInventoryItemForm } from "@/components/inventory/update-inventory-item-form";
 import { differenceInDays, parseISO } from "date-fns";
+import { useActionState, useEffect, useState } from "react";
+import { addInventoryItem, updateInventoryItem, type AddInventoryItemState, type UpdateInventoryItemState } from "@/lib/actions";
+import type { InventoryItem } from "@/lib/types";
+import { useToast } from "@/hooks/use-toast";
 
 const CHART_COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
 
 export const dynamic = 'force-dynamic';
 
 export default function InventoryPage() {
-  const chartData = currentInventory.map(item => ({
+    const { toast } = useToast();
+    const [inventory, setInventory] = useState<InventoryItem[]>(initialInventory);
+
+    const [addState, addFormAction, isAddPending] = useActionState<AddInventoryItemState | null, FormData>(addInventoryItem, null);
+    const [updateState, updateFormAction, isUpdatePending] = useActionState<UpdateInventoryItemState | null, FormData>(updateInventoryItem, null);
+
+    useEffect(() => {
+        if (addState?.status === 'success' && addState.newItem) {
+            toast({ title: "Success", description: addState.message });
+            setInventory(prev => [addState.newItem!, ...prev]);
+        } else if (addState?.status === 'error') {
+            toast({ title: "Error", description: addState.message, variant: "destructive" });
+        }
+    }, [addState, toast]);
+
+    useEffect(() => {
+        if (updateState?.status === 'success' && updateState.updatedItem) {
+            toast({ title: "Success", description: updateState.message });
+            setInventory(prev => prev.map(item => item.id === updateState.updatedItem!.id ? updateState.updatedItem! : item));
+        } else if (updateState?.status === 'error') {
+            toast({ title: "Error", description: updateState.message, variant: "destructive" });
+        }
+    }, [updateState, toast]);
+
+
+  const chartData = inventory.map(item => ({
       name: item.itemName,
       value: item.currentStock
   }));
 
-  const getStatus = (item: typeof currentInventory[0]) => {
+  const getStatus = (item: typeof inventory[0]) => {
       const today = new Date();
       
       if (item.nextShipment) {
@@ -55,7 +84,7 @@ export default function InventoryPage() {
                 Manage stock levels and predictive alerts for critical supplies.
                 </p>
             </div>
-            <AddInventoryItemForm />
+            <AddInventoryItemForm formAction={addFormAction} state={addState} isPending={isAddPending} />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-5">
@@ -76,7 +105,7 @@ export default function InventoryPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {currentInventory.map(item => {
+                            {inventory.map(item => {
                                 const statusBadge = getStatus(item);
                                 const isLowStock = item.currentStock < item.reorderThreshold;
 
@@ -89,7 +118,12 @@ export default function InventoryPage() {
                                             {statusBadge}
                                         </TableCell>
                                         <TableCell className="text-right">
-                                            <UpdateInventoryItemForm item={item} />
+                                            <UpdateInventoryItemForm 
+                                                item={item} 
+                                                formAction={updateFormAction}
+                                                state={updateState}
+                                                isPending={isUpdatePending}
+                                            />
                                         </TableCell>
                                     </TableRow>
                                 )

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useActionState } from "react";
+import { useState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import {
   Dialog,
@@ -17,16 +17,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FilePenLine, Loader2 } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { updateInventoryItem } from "@/lib/actions";
+import type { UpdateInventoryItemState } from "@/lib/actions";
 import type { InventoryItem } from "@/lib/types";
 
 
-function SubmitButton() {
+function SubmitButton({ isPending }: { isPending: boolean }) {
   const { pending } = useFormStatus();
+  const isActuallyPending = pending || isPending;
   return (
-    <Button type="submit" disabled={pending}>
-      {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+    <Button type="submit" disabled={isActuallyPending}>
+      {isActuallyPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       Update Stock
     </Button>
   );
@@ -34,30 +34,19 @@ function SubmitButton() {
 
 interface UpdateInventoryItemFormProps {
     item: InventoryItem;
+    formAction: (payload: FormData) => void;
+    state: UpdateInventoryItemState | null;
+    isPending: boolean;
 }
 
-export function UpdateInventoryItemForm({ item }: UpdateInventoryItemFormProps) {
+export function UpdateInventoryItemForm({ item, formAction, state, isPending }: UpdateInventoryItemFormProps) {
   const [open, setOpen] = useState(false);
-  const { toast } = useToast();
   
-  const [state, formAction] = useActionState(updateInventoryItem, null);
-
   useEffect(() => {
-    if (!state) return;
-    if (state.status === 'success') {
-      toast({
-        title: "Success",
-        description: state.message,
-      });
-      setOpen(false);
-    } else if (state.status === 'error') {
-      toast({
-        title: "Error",
-        description: state.message,
-        variant: "destructive",
-      });
+    if (state?.status === 'success' && state.updatedItem?.id === item.id) {
+        setOpen(false);
     }
-  }, [state, toast]);
+  }, [state, item.id]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -89,13 +78,13 @@ export function UpdateInventoryItemForm({ item }: UpdateInventoryItemFormProps) 
                 required 
             />
           </div>
-          {state?.errors?.currentStock && <p className="text-sm text-destructive col-start-2 col-span-3">{state.errors.currentStock}</p>}
+          {state?.errors?.currentStock && state.itemId === item.id && <p className="text-sm text-destructive col-start-2 col-span-3">{state.errors.currentStock}</p>}
 
           <DialogFooter>
             <DialogClose asChild>
                 <Button variant="ghost">Cancel</Button>
             </DialogClose>
-            <SubmitButton />
+            <SubmitButton isPending={isPending} />
           </DialogFooter>
         </form>
       </DialogContent>

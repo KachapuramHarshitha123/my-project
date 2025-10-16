@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useActionState } from "react";
+import { useState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import {
   Dialog,
@@ -17,41 +17,34 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Loader2 } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { addInventoryItem } from "@/lib/actions";
+import type { AddInventoryItemState } from "@/lib/actions";
 
 
-function SubmitButton() {
+function SubmitButton({ isPending }: { isPending: boolean }) {
   const { pending } = useFormStatus();
+  const isActuallyPending = pending || isPending;
   return (
-    <Button type="submit" disabled={pending}>
-      {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+    <Button type="submit" disabled={isActuallyPending}>
+      {isActuallyPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       Add Item
     </Button>
   );
 }
 
-export function AddInventoryItemForm() {
+interface AddInventoryItemFormProps {
+    formAction: (payload: FormData) => void;
+    state: AddInventoryItemState | null;
+    isPending: boolean;
+}
+
+export function AddInventoryItemForm({ formAction, state, isPending }: AddInventoryItemFormProps) {
   const [open, setOpen] = useState(false);
-  const { toast } = useToast();
-  const [state, formAction] = useActionState(addInventoryItem, null);
 
   useEffect(() => {
-    if (!state) return;
-    if (state.status === 'success') {
-      toast({
-        title: "Success",
-        description: state.message,
-      });
+    if (state?.status === 'success') {
       setOpen(false);
-    } else if (state.status === 'error') {
-      toast({
-        title: "Error",
-        description: state.message,
-        variant: "destructive",
-      });
     }
-  }, [state, toast]);
+  }, [state]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -97,7 +90,7 @@ export function AddInventoryItemForm() {
             <DialogClose asChild>
                 <Button variant="ghost">Cancel</Button>
             </DialogClose>
-            <SubmitButton />
+            <SubmitButton isPending={isPending} />
           </DialogFooter>
         </form>
       </DialogContent>
